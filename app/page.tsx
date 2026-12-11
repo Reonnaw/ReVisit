@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Brand } from "@/components/brand";
+import { Button } from "@/components/ui/button";
 
 function Added({ children }: { children: string }) {
   return (
@@ -49,6 +51,11 @@ export default function LandingPage() {
               sehingga dosen langsung melihat apa yang sudah diperbaiki
               mahasiswa.
             </p>
+            <Button asChild size="lg" className="mt-8">
+              <Link href="/beranda" prefetch={false}>
+                Masuk
+              </Link>
+            </Button>
           </div>
 
           <figure className="rounded-xl border bg-card p-5 shadow-sm sm:p-7">
