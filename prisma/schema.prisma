@@ -1,0 +1,238 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  MAHASISWA
+  DOSEN
+  ADMIN
+}
+
+enum ThesisStatus {
+  BIMBINGAN
+  ACC_SEMPRO
+  ACC_SIDANG
+}
+
+enum VersionSource {
+  UPLOAD
+  EDITOR
+}
+
+enum MatchType {
+  UNCHANGED
+  MODIFIED
+  NEW
+}
+
+enum RevisionStatus {
+  TERBUKA
+  DIKLAIM
+  DITERIMA
+  DITOLAK
+}
+
+enum RevisionAction {
+  DIBUAT
+  DIKLAIM
+  DITERIMA
+  DITOLAK
+}
+
+enum SessionStatus {
+  DIAJUKAN
+  DISETUJUI
+  SELESAI
+  DIBATALKAN
+}
+
+enum CardSource {
+  REVISI
+  BANK
+  ISIAN
+  AI
+}
+
+enum PracticeResult {
+  BISA
+  RAGU
+  BELUM
+}
+
+model User {
+  id           String @id @default(cuid())
+  nama         String
+  email        String @unique
+  passwordHash String
+  role         Role
+  nimNidn      String @unique
+
+  skripsi        Thesis[]           @relation("MahasiswaThesis")
+  bimbingan      Thesis[]           @relation("DosenThesis")
+  revisionEvents RevisionEvent[]
+  questions      QuestionTemplate[]
+
+  @@index([role])
+}
+
+model Thesis {
+  id          String       @id @default(cuid())
+  judul       String
+  mahasiswaId String
+  dosenId     String
+  status      ThesisStatus @default(BIMBINGAN)
+
+  mahasiswa     User           @relation("MahasiswaThesis", fields: [mahasiswaId], references: [id])
+  dosen         User           @relation("DosenThesis", fields: [dosenId], references: [id])
+  versions      Version[]
+  revisionItems RevisionItem[]
+  sessions      Session[]
+  studyCards    StudyCard[]
+
+  @@index([mahasiswaId])
+  @@index([dosenId])
+  @@index([status])
+}
+
+model Version {
+  id               String        @id @default(cuid())
+  thesisId         String
+  nomor            Int
+  sumber           VersionSource
+  fileKey          String?
+  uploadedAt       DateTime      @default(now())
+  catatanMahasiswa String?
+
+  thesis         Thesis          @relation(fields: [thesisId], references: [id])
+  paragraphs     Paragraph[]
+  revisionEvents RevisionEvent[]
+
+  // Unik per skripsi, sekaligus menjadi index untuk filter thesisId.
+  @@unique([thesisId, nomor])
+}
+
+model Paragraph {
+  id            String    @id @default(cuid())
+  versionId     String
+  /// Nomor bab dari urutan Heading 1. 0 = bagian sebelum Bab 1.
+  bab           Int
+  urutan        Int
+  teks          String
+  teksNormal    String
+  hash          String
+  matchedFromId String?
+  matchType     MatchType @default(NEW)
+
+  version       Version        @relation(fields: [versionId], references: [id])
+  matchedFrom   Paragraph?     @relation("ParagraphMatch", fields: [matchedFromId], references: [id])
+  matchedTo     Paragraph[]    @relation("ParagraphMatch")
+  revisionItems RevisionItem[]
+  studyCards    StudyCard[]
+
+  @@unique([versionId, urutan])
+  @@index([matchedFromId])
+}
+
+model RevisionItem {
+  id          String         @id @default(cuid())
+  thesisId    String
+  /// Paragraf pada versi terbaru tempat item ini menempel.
+  paragraphId String
+  kutipan     String
+  komentar    String
+  status      RevisionStatus @default(TERBUKA)
+  /// Nomor versi saat komentar pertama kali dibuat.
+  versiDibuat Int
+  /// true jika paragraf asalnya tidak punya pasangan di versi terbaru.
+  orphan      Boolean        @default(false)
+
+  thesis    Thesis          @relation(fields: [thesisId], references: [id])
+  paragraph Paragraph       @relation(fields: [paragraphId], references: [id])
+  events    RevisionEvent[]
+
+  @@index([thesisId, status])
+  @@index([paragraphId])
+}
+
+model RevisionEvent {
+  id        String         @id @default(cuid())
+  itemId    String
+  aktorId   String
+  aksi      RevisionAction
+  catatan   String?
+  versionId String
+  createdAt DateTime       @default(now())
+
+  item    RevisionItem @relation(fields: [itemId], references: [id])
+  aktor   User         @relation(fields: [aktorId], references: [id])
+  version Version      @relation(fields: [versionId], references: [id])
+
+  @@index([itemId])
+  @@index([aktorId])
+  @@index([versionId])
+}
+
+/// Jadwal bimbingan, bukan sesi login (sesi login memakai JWT).
+model Session {
+  id          String        @id @default(cuid())
+  thesisId    String
+  tanggal     DateTime      @db.Date
+  /// Jam dalam format "HH:mm".
+  slotMulai   String
+  slotSelesai String
+  status      SessionStatus @default(DIAJUKAN)
+  ringkasan   String?
+
+  thesis Thesis @relation(fields: [thesisId], references: [id])
+
+  @@index([thesisId, status])
+}
+
+model QuestionTemplate {
+  id           String @id @default(cuid())
+  bab          Int
+  pertanyaan   String
+  dibuatOlehId String
+
+  dibuatOleh User @relation(fields: [dibuatOlehId], references: [id])
+
+  @@index([bab])
+  @@index([dibuatOlehId])
+}
+
+model StudyCard {
+  id          String     @id @default(cuid())
+  thesisId    String
+  sumber      CardSource
+  bab         Int
+  depan       String
+  belakang    String
+  paragraphId String?
+  /// Kotak Leitner 1-3.
+  kotak       Int        @default(1)
+  jadwalUlang DateTime   @default(now())
+
+  thesis    Thesis            @relation(fields: [thesisId], references: [id])
+  paragraph Paragraph?        @relation(fields: [paragraphId], references: [id])
+  attempts  PracticeAttempt[]
+
+  @@index([thesisId, jadwalUlang])
+  @@index([paragraphId])
+}
+
+model PracticeAttempt {
+  id          String         @id @default(cuid())
+  cardId      String
+  hasil       PracticeResult
+  durasiDetik Int
+  createdAt   DateTime       @default(now())
+
+  card StudyCard @relation(fields: [cardId], references: [id])
+
+  @@index([cardId])
+}
