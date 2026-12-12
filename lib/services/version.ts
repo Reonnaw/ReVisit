@@ -7,9 +7,7 @@ import { hashText, normalizeText } from "@/lib/matching/normalize";
 import { prisma } from "@/lib/prisma";
 import { draftFileKey, storage } from "@/lib/storage";
 import { canAccessThesis, type SessionUser } from "./access";
-
-/** Kesalahan yang pesannya aman ditampilkan ke pengguna. */
-export class VersionError extends Error {}
+import { UserError } from "./errors";
 
 export const uploadKeyPattern = /^uploads\/[\w-]+\/[0-9a-f-]{36}\.docx$/;
 
@@ -20,7 +18,7 @@ async function requireOwnThesis(user: SessionUser, thesisId: string) {
   });
   // Hanya mahasiswa pemilik yang boleh menambah versi.
   if (!thesis || user.role !== "MAHASISWA" || thesis.mahasiswaId !== user.id) {
-    throw new VersionError("Skripsi tidak ditemukan.");
+    throw new UserError("Skripsi tidak ditemukan.");
   }
 }
 
@@ -49,11 +47,11 @@ function rejectReason(bytes: Uint8Array): string | null {
 async function readUploadedDocx(uploadKey: string) {
   const bytes = await storage.download(uploadKey);
   const reason = rejectReason(bytes);
-  if (reason) throw new VersionError(reason);
+  if (reason) throw new UserError(reason);
   try {
     return await parseDocx(bytes);
   } catch (error) {
-    if (error instanceof DocxError) throw new VersionError(error.message);
+    if (error instanceof DocxError) throw new UserError(error.message);
     throw error;
   }
 }
@@ -65,7 +63,7 @@ export async function importDocxVersion(
   const { thesisId, uploadKey, catatan } = input;
   await requireOwnThesis(user, thesisId);
   if (!uploadKey.startsWith(`uploads/${thesisId}/`)) {
-    throw new VersionError("File unggahan tidak dikenali.");
+    throw new UserError("File unggahan tidak dikenali.");
   }
 
   let paragraphs;
@@ -107,7 +105,7 @@ export async function importDocxVersion(
     );
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      throw new VersionError("Ada unggahan lain yang sedang diproses. Coba lagi.");
+      throw new UserError("Ada unggahan lain yang sedang diproses. Coba lagi.");
     }
     throw error;
   }

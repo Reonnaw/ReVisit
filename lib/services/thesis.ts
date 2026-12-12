@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { canAccessThesis, type SessionUser } from "./access";
+import { countItemsByStatus } from "./revision";
 
 const latestVersion = {
   orderBy: { nomor: "desc" },
@@ -59,7 +60,8 @@ export async function getThesisDetail(user: SessionUser, thesisId: string) {
       },
     },
   });
-  return thesis && canAccessThesis(user, thesis) ? thesis : null;
+  if (!thesis || !canAccessThesis(user, thesis)) return null;
+  return { ...thesis, itemCounts: await countItemsByStatus(thesisId) };
 }
 
 export async function getVersionForViewer(user: SessionUser, thesisId: string, nomor: number) {
@@ -83,7 +85,30 @@ export async function getVersionForViewer(user: SessionUser, thesisId: string, n
       fileKey: true,
       uploadedAt: true,
       catatanMahasiswa: true,
-      paragraphs: { orderBy: { urutan: "asc" }, select: { id: true, bab: true, teks: true } },
+      paragraphs: {
+        orderBy: { urutan: "asc" },
+        select: {
+          id: true,
+          bab: true,
+          teks: true,
+          revisionItems: {
+            orderBy: { id: "asc" },
+            select: {
+              id: true,
+              kutipan: true,
+              komentar: true,
+              status: true,
+              // Catatan dari klaim terakhir, ditampilkan ke dosen.
+              events: {
+                where: { aksi: "DIKLAIM" },
+                orderBy: { createdAt: "desc" },
+                take: 1,
+                select: { catatan: true },
+              },
+            },
+          },
+        },
+      },
     },
   });
   return version ? { thesis, version } : null;

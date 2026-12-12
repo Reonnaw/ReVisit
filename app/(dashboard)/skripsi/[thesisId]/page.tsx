@@ -6,7 +6,11 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/guard";
 import { formatWaktu, THESIS_STATUS_LABEL, VERSION_SOURCE_LABEL } from "@/lib/labels";
 import { getThesisDetail } from "@/lib/services/thesis";
+import { StatusBadge } from "@/components/status-badge";
+import type { RevisionStatus } from "@/lib/generated/prisma/enums";
 import { ImportForm } from "./import-form";
+
+const STATUS_ORDER: RevisionStatus[] = ["TERBUKA", "DIKLAIM", "DITOLAK", "DITERIMA"];
 
 export const metadata: Metadata = { title: "Detail skripsi" };
 
@@ -25,6 +29,7 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
   if (!thesis) notFound();
 
   const isOwner = user.id === thesis.mahasiswaId;
+  const [latestVersion] = thesis.versions;
 
   return (
     <>
@@ -45,6 +50,34 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
           <dd className="font-medium">{THESIS_STATUS_LABEL[thesis.status]}</dd>
         </div>
       </dl>
+
+      <section className="mt-10">
+        <h2 className="text-lg font-semibold">Item revisi</h2>
+        {Object.keys(thesis.itemCounts).length === 0 ? (
+          <p className="mt-1 text-muted-foreground">
+            Belum ada komentar dosen. Komentar muncul di bawah paragrafnya pada versi terbaru.
+          </p>
+        ) : (
+          <>
+            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+              {STATUS_ORDER.filter((status) => thesis.itemCounts[status]).map((status) => (
+                <li key={status} className="flex items-center gap-2">
+                  <StatusBadge status={status} />
+                  <span className="font-semibold tabular-nums">{thesis.itemCounts[status]}</span>
+                </li>
+              ))}
+            </ul>
+            {latestVersion && (
+              <Link
+                href={`/skripsi/${thesis.id}/versi/${latestVersion.nomor}`}
+                className="mt-3 inline-block font-medium text-primary hover:underline"
+              >
+                Lihat komentar di versi terbaru
+              </Link>
+            )}
+          </>
+        )}
+      </section>
 
       {isOwner && (
         <section className="mt-10">

@@ -1,4 +1,4 @@
-import type { ThesisStatus, VersionSource } from "@/lib/generated/prisma/enums";
+import type { RevisionStatus, ThesisStatus, VersionSource } from "@/lib/generated/prisma/enums";
 
 export const THESIS_STATUS_LABEL: Record<ThesisStatus, string> = {
   BIMBINGAN: "Dalam bimbingan",
@@ -26,3 +26,10 @@ export function formatWaktu(date: Date): string {
 export function babLabel(bab: number): string {
   return bab === 0 ? "Di luar bab" : `Bab ${bab}`;
 }
+
+export const REVISION_STATUS_LABEL: Record<RevisionStatus, string> = {
+  TERBUKA: "Terbuka",
+  DIKLAIM: "Diklaim selesai",
+  DITERIMA: "Diterima",
+  DITOLAK: "Belum sesuai",
+};

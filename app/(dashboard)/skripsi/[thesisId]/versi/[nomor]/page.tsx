@@ -5,9 +5,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { cn } from "cn";
 import { requireUser } from "@/lib/auth/guard";
-import { PLACEHOLDER } from "@/lib/docx/placeholder";
-import { babLabel, formatWaktu, VERSION_SOURCE_LABEL } from "@/lib/labels";
+import { formatWaktu, VERSION_SOURCE_LABEL } from "@/lib/labels";
 import { getVersionForViewer } from "@/lib/services/thesis";
+import { DraftArticle } from "./draft-article";
 
 export const metadata: Metadata = { title: "Penampil draf" };
 
@@ -20,8 +20,6 @@ export default function ViewerPage({ params }: Props) {
     </Suspense>
   );
 }
-
-const placeholders = new Set<string>(Object.values(PLACEHOLDER));
 
 function groupByBab<T extends { bab: number }>(paragraphs: T[]) {
   // Urutan dokumen dipertahankan; "di luar bab" bisa muncul di awal dan di akhir.
@@ -43,6 +41,8 @@ async function Viewer({ params }: Props) {
     : null;
   if (!data) notFound();
   const { thesis, version } = data;
+  const isLatest = version.nomor === thesis.versions.at(-1)?.nomor;
+  const canComment = isLatest && user.role === "DOSEN" && user.id === thesis.dosenId;
 
   return (
     <>
@@ -81,31 +81,33 @@ async function Viewer({ params }: Props) {
             ))}
           </nav>
         )}
+        {!isLatest && user.id === thesis.dosenId && (
+          <p className="mt-4 text-sm text-muted-foreground">
+            Ini bukan versi terbaru. Komentar hanya bisa diberikan pada versi terbaru.
+          </p>
+        )}
       </header>
 
-      <article className="mx-auto mt-8 max-w-[70ch] font-draft text-lg leading-relaxed">
-        {groupByBab(version.paragraphs).map(({ bab, items }, index) => (
-          <section key={`${bab}-${index}`} className="mb-10">
-            <h2 className="mb-4 font-sans text-sm font-semibold text-muted-foreground">
-              {babLabel(bab)}
-            </h2>
-            {items.map(({ id, teks }) =>
-              placeholders.has(teks) ? (
-                <p
-                  key={id}
-                  className="my-4 rounded-lg border border-dashed bg-muted px-4 py-3 font-sans text-sm text-muted-foreground"
-                >
-                  {teks.slice(1, -1)} tidak ditampilkan
-                </p>
-              ) : (
-                <p key={id} className="mb-4">
-                  {teks}
-                </p>
-              ),
-            )}
-          </section>
-        ))}
-      </article>
+      {canComment && (
+        <p className="mx-auto mt-6 max-w-[70ch] text-sm text-muted-foreground">
+          Blok teks pada satu paragraf untuk menulis komentar revisi.
+        </p>
+      )}
+      <DraftArticle
+        groups={groupByBab(version.paragraphs).map(({ bab, items }) => ({
+          bab,
+          paragraphs: items.map(({ id, teks, revisionItems }) => ({
+            id,
+            teks,
+            items: revisionItems.map(({ events, ...item }) => ({
+              ...item,
+              catatanKlaim: events[0]?.catatan ?? null,
+            })),
+          })),
+        }))}
+        canComment={canComment}
+        canClaimItems={user.id === thesis.mahasiswaId}
+      />
     </>
   );
 }
