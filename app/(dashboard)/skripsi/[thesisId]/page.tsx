@@ -1,5 +1,6 @@
-import { Download } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/guard";
@@ -83,6 +84,13 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
                   )}
                 </div>
                 <div className="flex shrink-0 gap-2">
+                  <Link
+                    href={`/skripsi/${thesis.id}/versi/${version.nomor}`}
+                    className="inline-flex h-10 items-center gap-2 rounded-lg border bg-card px-4 text-sm font-medium hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  >
+                    <FileText aria-hidden className="size-4" />
+                    Lihat
+                  </Link>
                   {version.fileKey && (
                     <a
                       href={`/api/skripsi/${thesis.id}/versi/${version.nomor}/unduh`}

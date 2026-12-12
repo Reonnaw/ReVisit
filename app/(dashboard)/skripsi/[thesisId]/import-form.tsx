@@ -40,7 +40,7 @@ export function ImportForm({ thesisId }: { thesisId: string }) {
     });
     if (!result.ok) return result.error;
 
-    router.refresh();
+    router.push(`/skripsi/${thesisId}/versi/${result.nomor}`);
     return "";
   }
 
