@@ -20,5 +20,5 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ["/beranda", "/mahasiswa/:path*", "/dosen/:path*", "/admin/:path*"],
+  matcher: ["/beranda", "/mahasiswa/:path*", "/dosen/:path*", "/admin/:path*", "/skripsi/:path*"],
 };

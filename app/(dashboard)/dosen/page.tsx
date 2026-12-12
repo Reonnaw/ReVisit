@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { requireRole } from "@/lib/auth/guard";
 import { formatTanggal, THESIS_STATUS_LABEL } from "@/lib/labels";
@@ -40,7 +41,9 @@ async function ThesisList() {
                 {mahasiswa.nimNidn}
               </span>
             </h2>
-            <p className="mt-1">{judul}</p>
+            <Link href={`/skripsi/${id}`} className="mt-1 block text-primary hover:underline">
+              {judul}
+            </Link>
           </div>
           <div className="text-sm sm:text-right">
             <p className="font-medium">{THESIS_STATUS_LABEL[status]}</p>

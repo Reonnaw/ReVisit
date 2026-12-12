@@ -119,7 +119,7 @@ model Version {
 model Paragraph {
   id            String    @id @default(cuid())
   versionId     String
-  /// Nomor bab dari urutan Heading 1. 0 = bagian sebelum Bab 1.
+  /// Nomor bab dari judul Heading 1 "BAB n". 0 = di luar bab (pengantar, daftar pustaka).
   bab           Int
   urutan        Int
   teks          String

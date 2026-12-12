@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
+import { canAccessThesis, type SessionUser } from "./access";
 
 const latestVersion = {
   orderBy: { nomor: "desc" },
@@ -32,4 +33,58 @@ export function listThesesByDosen(dosenId: string) {
     },
     orderBy: { mahasiswa: { nama: "asc" } },
   });
+}
+
+export async function getThesisDetail(user: SessionUser, thesisId: string) {
+  const thesis = await prisma.thesis.findUnique({
+    where: { id: thesisId },
+    select: {
+      id: true,
+      judul: true,
+      status: true,
+      mahasiswaId: true,
+      dosenId: true,
+      mahasiswa: { select: { nama: true, nimNidn: true } },
+      dosen: { select: { nama: true } },
+      versions: {
+        orderBy: { nomor: "desc" },
+        select: {
+          nomor: true,
+          sumber: true,
+          fileKey: true,
+          uploadedAt: true,
+          catatanMahasiswa: true,
+          _count: { select: { paragraphs: true } },
+        },
+      },
+    },
+  });
+  return thesis && canAccessThesis(user, thesis) ? thesis : null;
+}
+
+export async function getVersionForViewer(user: SessionUser, thesisId: string, nomor: number) {
+  const thesis = await prisma.thesis.findUnique({
+    where: { id: thesisId },
+    select: {
+      id: true,
+      judul: true,
+      mahasiswaId: true,
+      dosenId: true,
+      versions: { orderBy: { nomor: "asc" }, select: { nomor: true } },
+    },
+  });
+  if (!thesis || !canAccessThesis(user, thesis)) return null;
+
+  const version = await prisma.version.findUnique({
+    where: { thesisId_nomor: { thesisId, nomor } },
+    select: {
+      nomor: true,
+      sumber: true,
+      fileKey: true,
+      uploadedAt: true,
+      catatanMahasiswa: true,
+      paragraphs: { orderBy: { urutan: "asc" }, select: { id: true, bab: true, teks: true } },
+    },
+  });
+  return version ? { thesis, version } : null;
 }

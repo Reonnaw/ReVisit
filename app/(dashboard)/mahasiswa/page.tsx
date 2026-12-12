@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/guard";
@@ -32,7 +33,11 @@ async function ThesisList() {
       {theses.map(({ id, judul, status, dosen, versions: [latest] }) => (
         <Card key={id}>
           <CardHeader>
-            <h2 className="text-lg font-semibold text-balance">{judul}</h2>
+            <h2 className="text-lg font-semibold text-balance">
+              <Link href={`/skripsi/${id}`} className="hover:text-primary hover:underline">
+                {judul}
+              </Link>
+            </h2>
           </CardHeader>
           <CardContent>
             <dl className="grid gap-4 text-base sm:grid-cols-3">
