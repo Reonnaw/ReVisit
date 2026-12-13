@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
+import { Plus_Jakarta_Sans, Source_Serif_4, Tinos } from "next/font/google";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -12,6 +12,15 @@ const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
 });
 
+// Ukurannya sama dengan Times New Roman, untuk perangkat yang tidak memilikinya.
+const tinos = Tinos({
+  variable: "--font-tinos",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: { default: "ReVisit", template: "%s | ReVisit" },
   description:
@@ -22,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${jakarta.variable} ${sourceSerif.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${sourceSerif.variable} ${tinos.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

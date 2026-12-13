@@ -34,6 +34,27 @@ export function babLabel(bab: number): string {
   return bab === 0 ? "Di luar bab" : `Bab ${bab}`;
 }
 
+const ROMAN: [number, string][] = [
+  [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
+];
+
+export function toRoman(value: number): string {
+  let rest = value;
+  let result = "";
+  for (const [amount, symbol] of ROMAN) {
+    while (rest >= amount) {
+      result += symbol;
+      rest -= amount;
+    }
+  }
+  return result;
+}
+
+/** Judul bab seperti di naskah skripsi: "BAB IV". Judul asli bab tidak disimpan saat impor. */
+export function babHeading(bab: number): string {
+  return bab === 0 ? "DI LUAR BAB" : `BAB ${toRoman(bab)}`;
+}
+
 /** Mengelompokkan paragraf berurutan per bab; "di luar bab" bisa muncul di awal dan di akhir. */
 export function groupByBab<T extends { bab: number }>(paragraphs: T[]) {
   const groups: { bab: number; items: T[] }[] = [];

@@ -16,6 +16,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { ChangeList } from "@/components/change-list";
+import { MarginCommentCount, PaperSheet, paragraphClass } from "@/components/paper-sheet";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -26,6 +27,7 @@ import {
   editorReducer,
   initialEditorState,
   isPlaceholder,
+  isSubheading,
 } from "@/lib/editor/blocks";
 import type { RevisionStatus } from "@/lib/generated/prisma/enums";
 import { babLabel, groupByBab } from "@/lib/labels";
@@ -272,11 +274,10 @@ function Editor({ thesisId, baseNomor, paragraphs }: Props) {
       )}
 
       {mode === "tulis" ? (
-        <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
-          <div data-editor className="mx-auto w-full max-w-[70ch] pl-3" onKeyDown={onEditorKeyDown}>
+        <div className="mt-6 grid gap-10 xl:grid-cols-[minmax(0,1fr)_16rem]">
+          <div data-editor className="min-w-0" onKeyDown={onEditorKeyDown}>
             {groups.map(({ bab, items }, index) => (
-              <section key={`${bab}-${index}`} className="mb-10">
-                <h2 className="mb-3 font-sans text-sm font-semibold text-muted-foreground">{babLabel(bab)}</h2>
+              <PaperSheet key={`${bab}-${index}`} bab={bab}>
                 {items.map((block, position) => {
                   const base = block.fromId ? baseById.get(block.fromId) : undefined;
                   const status: BlockStatus = !base ? "new" : clean(block.teks) !== base.teks ? "modified" : "same";
@@ -292,23 +293,25 @@ function Editor({ thesisId, baseNomor, paragraphs }: Props) {
                     />
                   );
                 })}
-              </section>
+              </PaperSheet>
             ))}
-            <Button type="button" variant="outline" onClick={() => dispatch({ type: "addChapter", newKey: crypto.randomUUID() })}>
-              <Plus aria-hidden />
-              Tambah Bab {maxBab + 1}
-            </Button>
-            <dl className="mt-8 grid gap-1 text-sm text-muted-foreground sm:grid-cols-2">
-              <div><dt className="inline font-medium text-foreground">Enter</dt> <dd className="inline">paragraf baru</dd></div>
-              <div><dt className="inline font-medium text-foreground">Backspace di awal</dt> <dd className="inline">gabung ke paragraf atas</dd></div>
-              <div><dt className="inline font-medium text-foreground">Ctrl+Z / Ctrl+Shift+Z</dt> <dd className="inline">urungkan / ulangi</dd></div>
-              <div><dt className="inline font-medium text-foreground">Ctrl+S</dt> <dd className="inline">pratinjau lalu simpan versi</dd></div>
-              <div className="flex items-center gap-2"><span aria-hidden className="h-4 w-1 rounded-full bg-brand" /> <span>garis penuh: paragraf diubah</span></div>
-              <div className="flex items-center gap-2"><span aria-hidden className="h-4 border-l-4 border-dotted border-status-diterima" /> <span>garis titik: paragraf baru</span></div>
-            </dl>
+            <div className="mx-auto max-w-[21cm]">
+              <Button type="button" variant="outline" onClick={() => dispatch({ type: "addChapter", newKey: crypto.randomUUID() })}>
+                <Plus aria-hidden />
+                Tambah Bab {maxBab + 1}
+              </Button>
+              <dl className="mt-8 grid gap-1 text-sm text-muted-foreground sm:grid-cols-2">
+                <div><dt className="inline font-medium text-foreground">Enter</dt> <dd className="inline">paragraf baru</dd></div>
+                <div><dt className="inline font-medium text-foreground">Backspace di awal</dt> <dd className="inline">gabung ke paragraf atas</dd></div>
+                <div><dt className="inline font-medium text-foreground">Ctrl+Z / Ctrl+Shift+Z</dt> <dd className="inline">urungkan / ulangi</dd></div>
+                <div><dt className="inline font-medium text-foreground">Ctrl+S</dt> <dd className="inline">pratinjau lalu simpan versi</dd></div>
+                <div className="flex items-center gap-2"><span aria-hidden className="h-4 w-1 rounded-full bg-brand" /> <span>garis penuh: paragraf diubah</span></div>
+                <div className="flex items-center gap-2"><span aria-hidden className="h-4 border-l-4 border-dotted border-status-diterima" /> <span>garis titik: paragraf baru</span></div>
+              </dl>
+            </div>
           </div>
 
-          <aside aria-labelledby="komentar-heading" className="hidden lg:block">
+          <aside aria-labelledby="komentar-heading" className="hidden xl:block">
             <div className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pb-4">
               <h2 id="komentar-heading" className="text-sm font-semibold">
                 Komentar pembimbing
@@ -365,7 +368,7 @@ const BlockRow = memo(function BlockRow({
   if (isPlaceholder(teks)) {
     const label = teks.slice(1, -1);
     return (
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed bg-muted px-4 py-2 font-sans text-sm text-muted-foreground">
+      <div className="my-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed bg-muted px-4 py-2 font-sans text-sm text-muted-foreground">
         <span>{label} dari file Word, tidak bisa disunting di editor</span>
         <Button type="button" variant="ghost" onClick={() => dispatch({ type: "remove", key })}>
           Hapus {label.toLowerCase()}
@@ -405,26 +408,33 @@ const BlockRow = memo(function BlockRow({
     dispatch({ type: "paste", key, start, end, lines, newKeys: lines.slice(1).map(() => crypto.randomUUID()) });
   }
 
+  const heading = isSubheading(teks);
+  const description = [
+    status === "modified" ? "diubah" : status === "new" ? "baru" : "",
+    items.length > 0 ? `${items.length} komentar pembimbing` : "",
+  ].filter(Boolean);
+
   return (
-    <div className="relative mb-4">
-      {status === "modified" && <span aria-hidden className="absolute top-2 bottom-2 -left-3 w-1 rounded-full bg-brand" />}
-      {status === "new" && <span aria-hidden className="absolute top-2 bottom-2 -left-3 border-l-4 border-dotted border-status-diterima" />}
+    <div className="relative">
+      {status === "modified" && <span aria-hidden className="absolute top-1 bottom-1 -left-4 w-1 rounded-full bg-brand" />}
+      {status === "new" && <span aria-hidden className="absolute top-1 bottom-1 -left-4 border-l-4 border-dotted border-status-diterima" />}
+      <MarginCommentCount count={items.length} />
       <textarea
         ref={(element) => register(key, element)}
         data-block
         rows={1}
         value={teks}
-        aria-label={`${babLabel(bab)}, paragraf ${position}${status === "modified" ? ", diubah" : status === "new" ? ", baru" : ""}`}
+        aria-label={[`${babLabel(bab)}, ${heading ? "subjudul" : "paragraf"} ${position}`, ...description].join(", ")}
         placeholder="Tulis paragraf di sini"
         onChange={(event) =>
           dispatch({ type: "edit", key, teks: event.target.value.replace(/[\r\n]+/g, " "), now: Date.now() })
         }
         onKeyDown={onKeyDown}
         onPaste={onPaste}
-        className="-mx-2 block w-[calc(100%+1rem)] resize-none overflow-hidden rounded-md bg-transparent px-2 py-1 font-draft text-lg leading-relaxed field-sizing-content placeholder:text-muted-foreground hover:bg-card focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+        className={`-mx-2 block w-[calc(100%+1rem)] resize-none overflow-hidden rounded-sm bg-transparent px-2 field-sizing-content placeholder:text-muted-foreground focus-visible:bg-selected/60 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none ${paragraphClass(teks)}`}
       />
       {items.length > 0 && (
-        <ul className="mt-2 grid gap-2 font-sans text-sm">
+        <ul className="mt-2 mb-3 grid gap-2 font-sans text-sm leading-normal xl:hidden">
           {items.map((item) => (
             <li key={item.id} className="rounded-lg border bg-card px-3 py-2">
               <StatusBadge status={item.status} />
@@ -470,7 +480,15 @@ function CommentIndex({
         return (
           <li key={item.id} className="rounded-lg border bg-card p-3 text-sm">
             <StatusBadge status={item.status} />
-            <p className="mt-1 line-clamp-3">{item.komentar}</p>
+            <p className="mt-1">{item.komentar}</p>
+            <p className="mt-1 line-clamp-2 text-muted-foreground">
+              Kutipan: <q>{item.kutipan}</q>
+            </p>
+            {item.catatanDosen && (
+              <p className="mt-1">
+                <span className="font-semibold">Catatan pembimbing:</span> {item.catatanDosen}
+              </p>
+            )}
             <p className="mt-1 text-muted-foreground">{progress}</p>
             {block && (
               <button

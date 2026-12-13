@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Block, editorReducer, initialEditorState } from "./blocks";
+import { type Block, editorReducer, initialEditorState, isSubheading } from "./blocks";
 
 const blocks: Block[] = [
   { key: "a", fromId: "p1", bab: 1, teks: "Satu dua." },
@@ -60,5 +60,22 @@ describe("editorReducer", () => {
   it("menambah bab baru setelah bab terakhir", () => {
     const state = editorReducer(start, { type: "addChapter", newKey: "n" });
     expect(state.blocks.at(-1)).toEqual({ key: "n", fromId: null, bab: 3, teks: "" });
+  });
+});
+
+describe("isSubheading", () => {
+  it("mengenali subjudul bernomor dan berhuruf", () => {
+    expect(["1.1 Latar Belakang", "2.3.1. Teori Belajar", "A. Rumusan Masalah"].every(isSubheading)).toBe(true);
+  });
+
+  it("tidak menganggap kalimat, daftar bernomor, atau paragraf panjang sebagai subjudul", () => {
+    expect(
+      [
+        "1. Bagaimana pengaruh media terhadap hasil belajar?",
+        "1.1 Penelitian ini dilakukan di Bandung.",
+        "Latar Belakang",
+        `1.1 ${"kata ".repeat(15)}`,
+      ].some(isSubheading),
+    ).toBe(false);
   });
 });

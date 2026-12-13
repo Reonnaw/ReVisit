@@ -8,6 +8,7 @@
   --font-sans: var(--font-jakarta);
   --font-heading: var(--font-jakarta);
   --font-draft: var(--font-source-serif);
+  --font-skripsi: "Times New Roman", var(--font-tinos), Times, serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

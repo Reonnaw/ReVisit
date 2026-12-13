@@ -33,6 +33,20 @@ export function isPlaceholder(teks: string) {
   return placeholders.has(teks);
 }
 
+/**
+ * Subjudul bernomor seperti "1.1 Latar Belakang" atau "A. Rumusan Masalah". Hanya
+ * untuk tampilan: teksnya tetap paragraf biasa. Kalimat berakhiran tanda baca dan
+ * daftar "1." tidak dihitung, karena itu isi paragraf.
+ */
+export function isSubheading(teks: string) {
+  const trimmed = teks.trim();
+  return (
+    /^(\d+(\.\d+)+\.?|[A-Z]\.)\s+\S/.test(trimmed) &&
+    !/[.,:;?!]$/.test(trimmed) &&
+    trimmed.split(/\s+/).length <= 12
+  );
+}
+
 export function initialEditorState(blocks: Block[]): EditorState {
   return { blocks, past: [], future: [], typing: null, focus: null };
 }

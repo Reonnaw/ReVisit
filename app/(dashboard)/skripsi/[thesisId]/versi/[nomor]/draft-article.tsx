@@ -3,14 +3,14 @@
 import { MessageSquarePlus } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useId, useState } from "react";
+import { MarginCommentCount, PaperSheet, paragraphClass } from "@/components/paper-sheet";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PLACEHOLDER } from "@/lib/docx/placeholder";
 import type { RevisionStatus } from "@/lib/generated/prisma/enums";
-import { babLabel } from "@/lib/labels";
 import { highlightSegments } from "@/lib/revision/highlight";
 import { canClaim } from "@/lib/revision/status";
 import { addComment, claimItem } from "./actions";
@@ -64,39 +64,66 @@ export function DraftArticle({
     return () => document.removeEventListener("selectionchange", onSelectionChange);
   }, [canComment]);
 
+  const entries = groups.flatMap(({ paragraphs }) =>
+    paragraphs.flatMap((paragraph) => paragraph.items.map((item) => ({ item, paragraphId: paragraph.id }))),
+  );
+
   return (
-    <div className={draft ? "pb-80" : undefined}>
-      {orphanItems.length > 0 && (
-        <section aria-labelledby="orphan-heading" className="mx-auto mt-8 max-w-[70ch]">
-          <h2 id="orphan-heading" className="font-semibold">
-            Komentar pada paragraf yang sudah dihapus
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Paragrafnya tidak ada lagi di versi ini. Jika penghapusan itu memang perbaikannya, tandai sudah diperbaiki.
-          </p>
-          <ul className="mt-3 grid gap-2">
-            {orphanItems.map((item) => (
-              <ItemCard key={item.id} item={item} canClaimItem={canClaimItems && canClaim(item.status)} />
-            ))}
-          </ul>
-        </section>
-      )}
-      <article className="mx-auto mt-8 max-w-[70ch] font-draft text-lg leading-relaxed">
-        {groups.map(({ bab, paragraphs }, index) => (
-          <section key={`${bab}-${index}`} className="mb-10">
-            <h2 className="mb-4 font-sans text-sm font-semibold text-muted-foreground">{babLabel(bab)}</h2>
-            {paragraphs.map((paragraph) => (
-              <ParagraphBlock
-                key={paragraph.id}
-                paragraph={paragraph}
-                canComment={canComment}
-                canClaimItems={canClaimItems}
-                onCommentParagraph={() => setDraft({ paragraphId: paragraph.id, kutipan: paragraph.teks })}
-              />
-            ))}
+    <div className={`mt-8 grid gap-10 xl:grid-cols-[minmax(0,1fr)_16rem] ${draft ? "pb-80" : ""}`}>
+      <div className="min-w-0">
+        {orphanItems.length > 0 && (
+          <section aria-labelledby="orphan-heading" className="mx-auto mb-8 max-w-[21cm]">
+            <h2 id="orphan-heading" className="font-semibold">
+              Komentar pada paragraf yang sudah dihapus
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Paragrafnya tidak ada lagi di versi ini. Jika penghapusan itu memang perbaikannya, tandai sudah diperbaiki.
+            </p>
+            <ul className="mt-3 grid gap-2">
+              {orphanItems.map((item) => (
+                <ItemCard key={item.id} item={item} canClaimItem={canClaimItems && canClaim(item.status)} />
+              ))}
+            </ul>
           </section>
-        ))}
-      </article>
+        )}
+        <article>
+          {groups.map(({ bab, paragraphs }, index) => (
+            <PaperSheet key={`${bab}-${index}`} bab={bab}>
+              {paragraphs.map((paragraph) => (
+                <ParagraphBlock
+                  key={paragraph.id}
+                  paragraph={paragraph}
+                  canComment={canComment}
+                  canClaimItems={canClaimItems}
+                  onCommentParagraph={() => setDraft({ paragraphId: paragraph.id, kutipan: paragraph.teks })}
+                />
+              ))}
+            </PaperSheet>
+          ))}
+        </article>
+      </div>
+
+      <aside aria-labelledby="komentar-heading" className="hidden xl:block">
+        <div className="sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto pb-4">
+          <h2 id="komentar-heading" className="text-sm font-semibold">
+            Komentar pembimbing
+          </h2>
+          {entries.length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">Belum ada komentar di versi ini.</p>
+          ) : (
+            <ul className="mt-3 grid gap-3">
+              {entries.map(({ item, paragraphId }) => (
+                <ItemCard
+                  key={item.id}
+                  item={item}
+                  canClaimItem={canClaimItems && canClaim(item.status)}
+                  paragraphId={paragraphId}
+                />
+              ))}
+            </ul>
+          )}
+        </div>
+      </aside>
       {draft && (
         <CommentPanel key={`${draft.paragraphId}:${draft.kutipan}`} draft={draft} onClose={() => setDraft(null)} />
       )}
@@ -118,17 +145,18 @@ function ParagraphBlock({
   const { id, teks, items } = paragraph;
 
   return (
-    <div className="mb-4">
+    <div className="relative">
+      <MarginCommentCount count={items.length} />
       {placeholders.has(teks) ? (
         <p
           id={`p-${id}`}
           data-paragraph-id={id}
-          className="rounded-lg border border-dashed bg-muted px-4 py-3 font-sans text-sm text-muted-foreground"
+          className="my-3 rounded-lg border border-dashed bg-muted px-4 py-3 font-sans text-sm text-muted-foreground"
         >
           {teks.slice(1, -1)} tidak ditampilkan
         </p>
       ) : (
-        <p id={`p-${id}`} data-paragraph-id={id}>
+        <p id={`p-${id}`} data-paragraph-id={id} className={`scroll-mt-6 ${paragraphClass(teks)}`}>
           {highlightSegments(teks, items.map((item) => item.kutipan)).map((segment, i) =>
             segment.marked ? (
               <mark key={i} className="rounded-sm bg-selected text-foreground underline decoration-brand decoration-2 underline-offset-4">
@@ -153,7 +181,7 @@ function ParagraphBlock({
       )}
 
       {items.length > 0 && (
-        <ul className="mt-3 grid gap-2 font-sans">
+        <ul className="mt-2 mb-3 grid gap-2 font-sans leading-normal xl:hidden">
           {items.map((item) => (
             <ItemCard key={item.id} item={item} canClaimItem={canClaimItems && canClaim(item.status)} />
           ))}
@@ -163,10 +191,11 @@ function ParagraphBlock({
   );
 }
 
-function ItemCard({ item, canClaimItem }: { item: Item; canClaimItem: boolean }) {
+/** `paragraphId` diisi untuk kartu di panel samping, supaya bisa melompat ke paragrafnya. */
+function ItemCard({ item, canClaimItem, paragraphId }: { item: Item; canClaimItem: boolean; paragraphId?: string }) {
   const { thesisId } = useParams<{ thesisId: string }>();
   return (
-    <li className="rounded-xl border bg-card p-4 text-base shadow-sm">
+    <li className={`rounded-xl border bg-card shadow-sm ${paragraphId ? "p-3 text-sm" : "p-4 text-base"}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <StatusBadge status={item.status} />
         <Link
@@ -190,6 +219,14 @@ function ItemCard({ item, canClaimItem }: { item: Item; canClaimItem: boolean })
           <span className="font-semibold">Catatan pembimbing:</span> {item.catatanDosen}
         </p>
       )}
+      {paragraphId && (
+        <a
+          href={`#p-${paragraphId}`}
+          className="mt-2 inline-block rounded-md font-medium text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          Ke paragrafnya
+        </a>
+      )}
       {canClaimItem && <ClaimForm itemId={item.id} />}
     </li>
   );
@@ -198,6 +235,8 @@ function ItemCard({ item, canClaimItem }: { item: Item; canClaimItem: boolean })
 function ClaimForm({ itemId }: { itemId: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  // Kartu yang sama ada di panel samping dan di bawah paragraf, jadi id tidak boleh dari itemId saja.
+  const fieldId = useId();
 
   async function submit(_error: string, formData: FormData) {
     const result = await claimItem({ itemId, catatan: String(formData.get("catatan") ?? "") });
@@ -217,9 +256,9 @@ function ClaimForm({ itemId }: { itemId: string }) {
 
   return (
     <form action={action} className="mt-3 grid gap-2">
-      <Label htmlFor={`catatan-${itemId}`}>Catatan untuk dosen (opsional)</Label>
+      <Label htmlFor={fieldId}>Catatan untuk dosen (opsional)</Label>
       <Textarea
-        id={`catatan-${itemId}`}
+        id={fieldId}
         name="catatan"
         maxLength={1000}
         placeholder="Contoh: jumlah responden ditambahkan di kalimat kedua"

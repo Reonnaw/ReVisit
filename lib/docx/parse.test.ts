@@ -1,6 +1,7 @@
 import { Document, HeadingLevel, ImageRun, Math as WordMath, MathRun, Packer, Paragraph, Table, TableCell, TableRow, TextRun } from "docx";
 import { describe, expect, it } from "vitest";
-import { buildDraftDocx, toRoman } from "./export";
+import { toRoman } from "../labels";
+import { buildDraftDocx } from "./export";
 import { chapterNumber, detectFileKind, DocxError, parseDocx, PLACEHOLDER, romanToNumber } from "./parse";
 
 // PNG 1x1 piksel

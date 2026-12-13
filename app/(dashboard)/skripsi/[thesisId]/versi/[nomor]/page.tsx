@@ -99,7 +99,7 @@ async function Viewer({ params }: Props) {
       </header>
 
       {canComment && (
-        <p className="mx-auto mt-6 max-w-[70ch] text-sm text-muted-foreground">
+        <p className="mt-6 text-sm text-muted-foreground">
           Blok teks pada satu paragraf untuk menulis komentar revisi.
         </p>
       )}
