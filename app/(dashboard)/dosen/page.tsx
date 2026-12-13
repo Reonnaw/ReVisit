@@ -32,7 +32,7 @@ async function ThesisList() {
 
   return (
     <ul className="divide-y rounded-xl border bg-card shadow-sm">
-      {theses.map(({ id, judul, status, mahasiswa, versions: [latest] }) => (
+      {theses.map(({ id, judul, status, mahasiswa, versions: [latest], _count }) => (
         <li key={id} className="grid gap-3 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8">
           <div>
             <h2 className="font-semibold">
@@ -44,6 +44,29 @@ async function ThesisList() {
             <Link href={`/skripsi/${id}`} className="mt-1 block text-primary hover:underline">
               {judul}
             </Link>
+            {(_count.revisionItems > 0 || _count.sessions > 0) && (
+              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                {_count.revisionItems > 0 && latest && (
+                  <li>
+                    <Link
+                      href={`/skripsi/${id}/versi/${latest.nomor}/perubahan`}
+                      className="inline-flex items-center gap-2 font-medium hover:underline"
+                    >
+                      <span aria-hidden className="size-2.5 rounded-full bg-status-diklaim" />
+                      {_count.revisionItems} klaim perbaikan menunggu tinjauan
+                    </Link>
+                  </li>
+                )}
+                {_count.sessions > 0 && (
+                  <li>
+                    <Link href="/dosen/jadwal" className="inline-flex items-center gap-2 font-medium hover:underline">
+                      <span aria-hidden className="size-2.5 rounded-full bg-status-terbuka" />
+                      {_count.sessions} jadwal bimbingan diajukan
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            )}
           </div>
           <div className="text-sm sm:text-right">
             <p className="font-medium">{THESIS_STATUS_LABEL[status]}</p>

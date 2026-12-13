@@ -5,19 +5,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/generated/prisma/enums";
 
-// Menu tanpa `href` belum dibuat dan tampil dengan label "Segera".
-const NAV_ITEMS: Record<Role, { label: string; href?: "/mahasiswa" | "/dosen" | "/admin" }[]> = {
+const NAV_ITEMS: Record<Role, { label: string; href: string }[]> = {
   MAHASISWA: [
     { label: "Dashboard", href: "/mahasiswa" },
-    { label: "Latihan sempro" },
-    { label: "Jadwal bimbingan" },
+    { label: "Latihan sempro", href: "/mahasiswa/latihan" },
+    { label: "Jadwal bimbingan", href: "/mahasiswa/jadwal" },
   ],
   DOSEN: [
     { label: "Dashboard", href: "/dosen" },
-    { label: "Bank pertanyaan" },
-    { label: "Jadwal bimbingan" },
+    { label: "Jadwal bimbingan", href: "/dosen/jadwal" },
+    { label: "Bank pertanyaan", href: "/bank-pertanyaan" },
   ],
-  ADMIN: [{ label: "Pengguna", href: "/admin" }, { label: "Bank pertanyaan" }],
+  ADMIN: [
+    { label: "Pengguna", href: "/admin" },
+    { label: "Skripsi", href: "/admin/skripsi" },
+    { label: "Bank pertanyaan", href: "/bank-pertanyaan" },
+  ],
 };
 
 export function MainNav({ role }: { role: Role }) {
@@ -28,22 +31,16 @@ export function MainNav({ role }: { role: Role }) {
       <ul className="flex">
         {NAV_ITEMS[role].map(({ label, href }) => (
           <li key={label} className="shrink-0">
-            {href ? (
-              <Link
-                href={href}
-                aria-current={pathname === href ? "page" : undefined}
-                className={cn(
-                  "block border-b-2 border-transparent px-3 py-3 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:bg-accent",
-                  pathname === href && "border-primary text-primary hover:text-primary",
-                )}
-              >
-                {label}
-              </Link>
-            ) : (
-              <span className="block px-3 py-3 text-sm text-muted-foreground">
-                {label} <span className="text-xs">(Segera)</span>
-              </span>
-            )}
+            <Link
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+              className={cn(
+                "block border-b-2 border-transparent px-3 py-3 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:bg-accent",
+                pathname === href && "border-primary text-primary hover:text-primary",
+              )}
+            >
+              {label}
+            </Link>
           </li>
         ))}
       </ul>

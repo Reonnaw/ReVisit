@@ -1,4 +1,10 @@
-import type { RevisionStatus, ThesisStatus, VersionSource } from "@/lib/generated/prisma/enums";
+import type {
+  CardSource,
+  RevisionStatus,
+  SessionStatus,
+  ThesisStatus,
+  VersionSource,
+} from "@/lib/generated/prisma/enums";
 
 export const THESIS_STATUS_LABEL: Record<ThesisStatus, string> = {
   BIMBINGAN: "Dalam bimbingan",
@@ -27,9 +33,39 @@ export function babLabel(bab: number): string {
   return bab === 0 ? "Di luar bab" : `Bab ${bab}`;
 }
 
+/** Mengelompokkan paragraf berurutan per bab; "di luar bab" bisa muncul di awal dan di akhir. */
+export function groupByBab<T extends { bab: number }>(paragraphs: T[]) {
+  const groups: { bab: number; items: T[] }[] = [];
+  for (const paragraph of paragraphs) {
+    const last = groups.at(-1);
+    if (last?.bab === paragraph.bab) last.items.push(paragraph);
+    else groups.push({ bab: paragraph.bab, items: [paragraph] });
+  }
+  return groups;
+}
+
 export const REVISION_STATUS_LABEL: Record<RevisionStatus, string> = {
   TERBUKA: "Terbuka",
   DIKLAIM: "Diklaim selesai",
   DITERIMA: "Diterima",
   DITOLAK: "Belum sesuai",
 };
+
+export const SESSION_STATUS_LABEL: Record<SessionStatus, string> = {
+  DIAJUKAN: "Menunggu persetujuan",
+  DISETUJUI: "Disetujui",
+  SELESAI: "Selesai",
+  DIBATALKAN: "Dibatalkan",
+};
+
+export const CARD_SOURCE_LABEL: Record<CardSource, string> = {
+  REVISI: "Dari komentar revisi",
+  BANK: "Bank pertanyaan",
+  ISIAN: "Isian",
+  AI: "Pertanyaan AI",
+};
+
+/** Tanggal kolom @db.Date (tengah malam UTC) tanpa bergeser hari. */
+export function formatTanggalSaja(date: Date): string {
+  return date.toLocaleDateString("id-ID", { dateStyle: "full", timeZone: "UTC" });
+}

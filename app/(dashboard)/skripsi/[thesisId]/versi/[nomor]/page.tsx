@@ -1,11 +1,11 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download, GitCompareArrows, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { cn } from "cn";
 import { requireUser } from "@/lib/auth/guard";
-import { formatWaktu, VERSION_SOURCE_LABEL } from "@/lib/labels";
+import { formatWaktu, groupByBab, VERSION_SOURCE_LABEL } from "@/lib/labels";
 import { getVersionForViewer } from "@/lib/services/thesis";
 import { DraftArticle } from "./draft-article";
 
@@ -21,16 +21,8 @@ export default function ViewerPage({ params }: Props) {
   );
 }
 
-function groupByBab<T extends { bab: number }>(paragraphs: T[]) {
-  // Urutan dokumen dipertahankan; "di luar bab" bisa muncul di awal dan di akhir.
-  const groups: { bab: number; items: T[] }[] = [];
-  for (const paragraph of paragraphs) {
-    const last = groups.at(-1);
-    if (last?.bab === paragraph.bab) last.items.push(paragraph);
-    else groups.push({ bab: paragraph.bab, items: [paragraph] });
-  }
-  return groups;
-}
+const linkClass =
+  "inline-flex h-10 items-center gap-2 rounded-lg border bg-card px-4 text-sm font-medium hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
 
 async function Viewer({ params }: Props) {
   const { thesisId, nomor } = await params;
@@ -40,7 +32,7 @@ async function Viewer({ params }: Props) {
     ? await getVersionForViewer(user, thesisId, nomorVersi)
     : null;
   if (!data) notFound();
-  const { thesis, version } = data;
+  const { thesis, version, orphanItems } = data;
   const isLatest = version.nomor === thesis.versions.at(-1)?.nomor;
   const canComment = isLatest && user.role === "DOSEN" && user.id === thesis.dosenId;
 
@@ -81,6 +73,24 @@ async function Viewer({ params }: Props) {
             ))}
           </nav>
         )}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {version.nomor > 1 && (
+            <Link href={`/skripsi/${thesis.id}/versi/${version.nomor}/perubahan`} className={linkClass}>
+              <GitCompareArrows aria-hidden className="size-4" />
+              Perubahan dari versi {version.nomor - 1}
+            </Link>
+          )}
+          {isLatest && user.id === thesis.mahasiswaId && (
+            <Link href={`/skripsi/${thesis.id}/editor`} className={linkClass}>
+              <PenLine aria-hidden className="size-4" />
+              Lanjutkan di editor
+            </Link>
+          )}
+          <a href={`/api/skripsi/${thesis.id}/versi/${version.nomor}/unduh`} className={linkClass}>
+            <Download aria-hidden className="size-4" />
+            Unduh .docx
+          </a>
+        </div>
         {!isLatest && user.id === thesis.dosenId && (
           <p className="mt-4 text-sm text-muted-foreground">
             Ini bukan versi terbaru. Komentar hanya bisa diberikan pada versi terbaru.
@@ -96,15 +106,9 @@ async function Viewer({ params }: Props) {
       <DraftArticle
         groups={groupByBab(version.paragraphs).map(({ bab, items }) => ({
           bab,
-          paragraphs: items.map(({ id, teks, revisionItems }) => ({
-            id,
-            teks,
-            items: revisionItems.map(({ events, ...item }) => ({
-              ...item,
-              catatanKlaim: events[0]?.catatan ?? null,
-            })),
-          })),
+          paragraphs: items,
         }))}
+        orphanItems={orphanItems}
         canComment={canComment}
         canClaimItems={user.id === thesis.mahasiswaId}
       />

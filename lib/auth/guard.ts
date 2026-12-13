@@ -13,8 +13,8 @@ export async function requireUser() {
   return session.user;
 }
 
-export async function requireRole(role: Role) {
+export async function requireRole(...roles: Role[]) {
   const user = await requireUser();
-  if (user.role !== role) redirect(ROLE_HOME[user.role]);
+  if (!roles.includes(user.role)) redirect(ROLE_HOME[user.role]);
   return user;
 }

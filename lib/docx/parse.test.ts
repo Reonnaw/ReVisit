@@ -1,5 +1,6 @@
 import { Document, HeadingLevel, ImageRun, Math as WordMath, MathRun, Packer, Paragraph, Table, TableCell, TableRow, TextRun } from "docx";
 import { describe, expect, it } from "vitest";
+import { buildDraftDocx, toRoman } from "./export";
 import { chapterNumber, detectFileKind, DocxError, parseDocx, PLACEHOLDER, romanToNumber } from "./parse";
 
 // PNG 1x1 piksel
@@ -82,5 +83,21 @@ describe("parseDocx", () => {
   it("menolak file yang bukan docx dan dokumen tanpa teks", async () => {
     await expect(parseDocx(new TextEncoder().encode("bukan zip"))).rejects.toBeInstanceOf(DocxError);
     await expect(parseDocx(await buildDocx([heading("BAB I")]))).rejects.toBeInstanceOf(DocxError);
+  });
+});
+
+describe("buildDraftDocx", () => {
+  it("menghasilkan file yang terbaca ulang dengan bab yang sama", async () => {
+    const paragraphs = [
+      { bab: 0, teks: "Kata pengantar." },
+      { bab: 1, teks: "Latar belakang." },
+      { bab: 4, teks: PLACEHOLDER.tabel },
+      { bab: 0, teks: "Sumber pertama." },
+    ];
+    expect(await parseDocx(await buildDraftDocx(paragraphs))).toEqual(paragraphs);
+  });
+
+  it("menulis nomor bab dengan angka romawi", () => {
+    expect([1, 4, 9, 14].map(toRoman)).toEqual(["I", "IV", "IX", "XIV"]);
   });
 });

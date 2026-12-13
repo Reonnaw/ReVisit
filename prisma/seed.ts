@@ -13,9 +13,9 @@ const DEMO_THESIS_ID = "demo-skripsi";
 
 const users = [
   { email: "admin@revisit.test", nama: "Admin Prodi", role: "ADMIN", nimNidn: "ADM001" },
-  { email: "dosen1@revisit.test", nama: "Ratna Wulandari", role: "DOSEN", nimNidn: "0011223301" },
+  { email: "nailah@revisit.test", nama: "Nailah", role: "DOSEN", nimNidn: "0011223301" },
   { email: "dosen2@revisit.test", nama: "Hendra Saputra", role: "DOSEN", nimNidn: "0011223302" },
-  { email: "mahasiswa1@revisit.test", nama: "Dimas Pratama", role: "MAHASISWA", nimNidn: "220101001" },
+  { email: "arif@revisit.test", nama: "Arif", role: "MAHASISWA", nimNidn: "220101001" },
   { email: "mahasiswa2@revisit.test", nama: "Laras Ayuningtyas", role: "MAHASISWA", nimNidn: "220101002" },
   { email: "mahasiswa3@revisit.test", nama: "Yusuf Maulana", role: "MAHASISWA", nimNidn: "220101003" },
   { email: "mahasiswa4@revisit.test", nama: "Intan Permata", role: "MAHASISWA", nimNidn: "220101004" },
@@ -154,10 +154,28 @@ async function main() {
 
   if (!(await prisma.thesis.findUnique({ where: { id: DEMO_THESIS_ID } }))) {
     await prisma.$transaction(
-      (tx) => seedThesis(tx, ids["mahasiswa1@revisit.test"], ids["dosen1@revisit.test"]),
+      (tx) => seedThesis(tx, ids["arif@revisit.test"], ids["nailah@revisit.test"]),
       // Setiap query menempuh jaringan ke Supabase, batas bawaan 5 detik terlalu pendek.
       { timeout: 60_000 },
     );
+  }
+
+  if ((await prisma.session.count({ where: { thesisId: DEMO_THESIS_ID } })) === 0) {
+    // Tanggal pengajuan dibuat relatif terhadap hari seed supaya masih bisa disetujui saat demo.
+    const lusa = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+    await prisma.session.createMany({
+      data: [
+        {
+          thesisId: DEMO_THESIS_ID,
+          tanggal: new Date("2026-12-02T00:00:00Z"),
+          slotMulai: "10:00",
+          slotSelesai: "11:00",
+          status: "SELESAI",
+          ringkasan: "Rumusan masalah perlu menyebut pengujian aplikasi. Sebutkan jumlah responden dan lama pengumpulan data di Bab 3.",
+        },
+        { thesisId: DEMO_THESIS_ID, tanggal: new Date(`${lusa}T00:00:00Z`), slotMulai: "13:00", slotSelesai: "14:00" },
+      ],
+    });
   }
 
   if ((await prisma.questionTemplate.count()) === 0) {

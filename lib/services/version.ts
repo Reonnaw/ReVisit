@@ -1,8 +1,11 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { DocxError, detectFileKind, parseDocx } from "@/lib/docx/parse";
+import { buildDraftDocx } from "@/lib/docx/export";
+import { DocxError, detectFileKind, parseDocx, type ParsedParagraph } from "@/lib/docx/parse";
 import { MAX_DOCX_BYTES } from "@/lib/docx/limits";
 import { Prisma } from "@/lib/generated/prisma/client";
+import type { VersionSource } from "@/lib/generated/prisma/enums";
+import { matchParagraphs } from "@/lib/matching/match";
 import { hashText, normalizeText } from "@/lib/matching/normalize";
 import { prisma } from "@/lib/prisma";
 import { draftFileKey, storage } from "@/lib/storage";
@@ -77,26 +80,17 @@ export async function importDocxVersion(
   try {
     return await prisma.$transaction(
       async (tx) => {
-        const last = await tx.version.findFirst({
-          where: { thesisId },
-          orderBy: { nomor: "desc" },
-          select: { nomor: true },
-        });
-        const nomor = (last?.nomor ?? 0) + 1;
-        const fileKey = draftFileKey(thesisId, nomor);
-
-        const version = await tx.version.create({
-          data: { thesisId, nomor, sumber: "UPLOAD", fileKey, catatanMahasiswa: catatan || null },
-        });
-        await tx.paragraph.createMany({
-          data: paragraphs.map(({ bab, teks }, urutan) => {
-            const teksNormal = normalizeText(teks);
-            return { versionId: version.id, bab, urutan, teks, teksNormal, hash: hashText(teksNormal) };
-          }),
+        const nomor = await insertVersion(tx, {
+          thesisId,
+          sumber: "UPLOAD",
+          catatan,
+          paragraphs,
+          fileKey: (nomor) => draftFileKey(thesisId, nomor),
         });
 
         // Dipindah paling akhir: jika gagal, versi di database ikut dibatalkan.
         // File lama di alamat ini pasti sisa percobaan gagal, karena nomornya belum dipakai.
+        const fileKey = draftFileKey(thesisId, nomor);
         await storage.remove(fileKey);
         await storage.move(uploadKey, fileKey);
         return nomor;
@@ -104,18 +98,152 @@ export async function importDocxVersion(
       { timeout: 30_000 },
     );
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      throw new UserError("Ada unggahan lain yang sedang diproses. Coba lagi.");
-    }
-    throw error;
+    throw conflictAsUserError(error);
   }
 }
 
-export async function getVersionDownloadUrl(user: SessionUser, thesisId: string, nomor: number) {
+export async function saveEditorVersion(
+  user: SessionUser,
+  input: {
+    thesisId: string;
+    baseNomor: number;
+    catatan?: string;
+    paragraphs: (ParsedParagraph & { fromId: string | null })[];
+  },
+) {
+  const { thesisId, baseNomor, catatan, paragraphs } = input;
+  await requireOwnThesis(user, thesisId);
+  if (paragraphs.length === 0) throw new UserError("Draf masih kosong.");
+
+  try {
+    return await prisma.$transaction(
+      (tx) => insertVersion(tx, { thesisId, sumber: "EDITOR", catatan, paragraphs, baseNomor }),
+      { timeout: 30_000 },
+    );
+  } catch (error) {
+    throw conflictAsUserError(error);
+  }
+}
+
+function conflictAsUserError(error: unknown) {
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    return new UserError("Ada versi lain yang sedang disimpan. Coba lagi.");
+  }
+  return error;
+}
+
+/**
+ * Menyimpan versi baru, memasangkan paragrafnya dengan versi sebelumnya, lalu
+ * memindahkan item revisi ke paragraf pasangannya. Item yang paragrafnya
+ * dihapus ditandai orphan dan tetap menunjuk paragraf lamanya.
+ */
+async function insertVersion(
+  tx: Prisma.TransactionClient,
+  input: {
+    thesisId: string;
+    sumber: VersionSource;
+    catatan?: string;
+    paragraphs: (ParsedParagraph & { fromId?: string | null })[];
+    /** Versi yang dibuka editor; ditolak jika sudah ada versi yang lebih baru. */
+    baseNomor?: number;
+    fileKey?: (nomor: number) => string;
+  },
+) {
+  const { thesisId } = input;
+  const last = await tx.version.findFirst({
+    where: { thesisId },
+    orderBy: { nomor: "desc" },
+    select: {
+      id: true,
+      nomor: true,
+      paragraphs: { orderBy: { urutan: "asc" }, select: { id: true, bab: true, hash: true, teksNormal: true } },
+    },
+  });
+  if (input.baseNomor !== undefined && (last?.nomor ?? 0) !== input.baseNomor) {
+    throw new UserError(
+      `Sudah ada versi ${last?.nomor} yang lebih baru dari draf ini. Muat ulang editor sebelum menyimpan.`,
+    );
+  }
+
+  const oldParas = last?.paragraphs ?? [];
+  const prepared = input.paragraphs.map(({ bab, teks }) => {
+    const teksNormal = normalizeText(teks);
+    return { bab, teks, teksNormal, hash: hashText(teksNormal) };
+  });
+  const oldIndex = new Map(oldParas.map(({ id }, i) => [id, i]));
+  const matches = matchParagraphs(
+    oldParas,
+    prepared,
+    input.paragraphs.map(({ fromId }) => (fromId ? (oldIndex.get(fromId) ?? null) : null)),
+  );
+
+  const unchanged =
+    input.sumber === "EDITOR" &&
+    prepared.length === oldParas.length &&
+    prepared.every((p, i) => matches[i] === i && p.hash === oldParas[i].hash && p.bab === oldParas[i].bab);
+  if (unchanged) throw new UserError(`Belum ada perubahan dibanding versi ${last?.nomor}.`);
+
+  const nomor = (last?.nomor ?? 0) + 1;
+  const version = await tx.version.create({
+    data: {
+      thesisId,
+      nomor,
+      sumber: input.sumber,
+      fileKey: input.fileKey?.(nomor) ?? null,
+      catatanMahasiswa: input.catatan || null,
+    },
+  });
+  const created = await tx.paragraph.createManyAndReturn({
+    data: prepared.map((paragraph, urutan) => {
+      const match = matches[urutan];
+      const old = match === null ? undefined : oldParas[match];
+      return {
+        versionId: version.id,
+        urutan,
+        ...paragraph,
+        matchedFromId: old?.id ?? null,
+        matchType: !old ? "NEW" : old.hash === paragraph.hash ? "UNCHANGED" : "MODIFIED",
+      };
+    }),
+    select: { id: true, matchedFromId: true },
+  });
+
+  if (last) {
+    const newIdOf = new Map(created.flatMap(({ id, matchedFromId }) => (matchedFromId ? [[matchedFromId, id]] : [])));
+    const items = await tx.revisionItem.findMany({
+      where: { thesisId, orphan: false, paragraph: { versionId: last.id } },
+      select: { id: true, paragraphId: true },
+    });
+    const orphans = items.filter(({ paragraphId }) => !newIdOf.has(paragraphId)).map(({ id }) => id);
+    if (orphans.length > 0) {
+      await tx.revisionItem.updateMany({ where: { id: { in: orphans } }, data: { orphan: true } });
+    }
+    for (const { id, paragraphId } of items) {
+      const target = newIdOf.get(paragraphId);
+      if (target) await tx.revisionItem.update({ where: { id }, data: { paragraphId: target } });
+    }
+  }
+  return nomor;
+}
+
+/** File asli untuk versi impor, atau file Word yang disusun dari paragraf untuk versi editor. */
+export async function getVersionDownload(
+  user: SessionUser,
+  thesisId: string,
+  nomor: number,
+): Promise<{ url: string } | { bytes: Uint8Array } | null> {
   const version = await prisma.version.findUnique({
     where: { thesisId_nomor: { thesisId, nomor } },
-    select: { fileKey: true, thesis: { select: { mahasiswaId: true, dosenId: true } } },
+    select: { id: true, fileKey: true, thesis: { select: { mahasiswaId: true, dosenId: true } } },
   });
-  if (!version?.fileKey || !canAccessThesis(user, version.thesis)) return null;
-  return storage.createDownloadUrl(version.fileKey, `skripsi-v${nomor}.docx`);
+  if (!version || !canAccessThesis(user, version.thesis)) return null;
+  if (version.fileKey) {
+    return { url: await storage.createDownloadUrl(version.fileKey, `skripsi-v${nomor}.docx`) };
+  }
+  const paragraphs = await prisma.paragraph.findMany({
+    where: { versionId: version.id },
+    orderBy: { urutan: "asc" },
+    select: { bab: true, teks: true },
+  });
+  return { bytes: await buildDraftDocx(paragraphs) };
 }

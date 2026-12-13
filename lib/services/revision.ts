@@ -1,5 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/lib/generated/prisma/client";
+import type { RevisionAction, RevisionStatus } from "@/lib/generated/prisma/enums";
 import { canClaim, CLAIMABLE_STATUSES } from "@/lib/revision/status";
 import type { SessionUser } from "./access";
 import { UserError } from "./errors";
@@ -94,4 +96,151 @@ export async function countItemsByStatus(thesisId: string) {
     _count: true,
   });
   return Object.fromEntries(groups.map((group) => [group.status, group._count]));
+}
+
+export async function reviewRevisionItem(
+  user: SessionUser,
+  input: { itemId: string; keputusan: "DITERIMA" | "DITOLAK"; catatan?: string },
+) {
+  const item = await prisma.revisionItem.findUnique({
+    where: { id: input.itemId },
+    select: {
+      thesisId: true,
+      thesis: {
+        select: {
+          dosenId: true,
+          versions: { orderBy: { nomor: "desc" }, take: 1, select: { id: true } },
+        },
+      },
+    },
+  });
+  if (!item || user.role !== "DOSEN" || item.thesis.dosenId !== user.id) {
+    throw new UserError("Item revisi tidak ditemukan.");
+  }
+  if (input.keputusan === "DITOLAK" && !input.catatan) {
+    throw new UserError("Tulis apa yang masih perlu diperbaiki.");
+  }
+
+  const [latest] = item.thesis.versions;
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.revisionItem.updateMany({
+      where: { id: input.itemId, status: "DIKLAIM" },
+      data: { status: input.keputusan },
+    });
+    if (count === 0) throw new UserError("Item ini sudah ditinjau atau belum diklaim mahasiswa.");
+
+    await tx.revisionEvent.create({
+      data: {
+        itemId: input.itemId,
+        aktorId: user.id,
+        aksi: input.keputusan,
+        catatan: input.catatan || null,
+        versionId: latest.id,
+      },
+    });
+  });
+  return { thesisId: item.thesisId };
+}
+
+/** Kolom item revisi yang ditampilkan di penampil draf dan editor. */
+export const itemViewSelect = {
+  id: true,
+  kutipan: true,
+  komentar: true,
+  status: true,
+  events: {
+    where: { aksi: { in: ["DIKLAIM", "DITOLAK"] } },
+    orderBy: { createdAt: "desc" },
+    select: { aksi: true, catatan: true },
+  },
+} satisfies Prisma.RevisionItemSelect;
+
+export function toItemView({
+  events,
+  ...item
+}: {
+  id: string;
+  kutipan: string;
+  komentar: string;
+  status: RevisionStatus;
+  events: { aksi: RevisionAction; catatan: string | null }[];
+}) {
+  return {
+    ...item,
+    catatanKlaim: events.find((event) => event.aksi === "DIKLAIM")?.catatan ?? null,
+    catatanDosen:
+      item.status === "DITOLAK" ? (events.find((event) => event.aksi === "DITOLAK")?.catatan ?? null) : null,
+  };
+}
+
+export type ItemView = ReturnType<typeof toItemView>;
+
+/**
+ * Item yang diklaim selesai, beserta teks paragrafnya saat komentar dibuat atau
+ * terakhir dikembalikan. Dari situ dosen melihat apa yang benar-benar berubah.
+ */
+export async function listClaimedItems(thesisId: string) {
+  const items = await prisma.revisionItem.findMany({
+    where: { thesisId, status: "DIKLAIM" },
+    orderBy: { id: "asc" },
+    select: {
+      id: true,
+      kutipan: true,
+      komentar: true,
+      orphan: true,
+      paragraph: { select: { id: true, bab: true, teks: true, hash: true } },
+      events: {
+        orderBy: { createdAt: "desc" },
+        select: { aksi: true, catatan: true, version: { select: { nomor: true } } },
+      },
+    },
+  });
+
+  const targets = items.map(({ id, paragraph, events }) => ({
+    key: id,
+    paragraphId: paragraph.id,
+    nomor: events.find(({ aksi }) => aksi === "DIBUAT" || aksi === "DITOLAK")?.version.nomor ?? 0,
+  }));
+  const baselines = await paragraphsAtVersion(targets);
+
+  return items.map(({ id, kutipan, komentar, orphan, paragraph, events }, i) => {
+    const baseline = baselines.get(id) ?? null;
+    return {
+      id,
+      kutipan,
+      komentar,
+      orphan,
+      bab: paragraph.bab,
+      teks: paragraph.teks,
+      catatanKlaim: events.find(({ aksi }) => aksi === "DIKLAIM")?.catatan ?? null,
+      baselineNomor: targets[i].nomor,
+      baselineTeks: baseline?.teks ?? null,
+      unchanged: !orphan && baseline?.hash === paragraph.hash,
+    };
+  });
+}
+
+/**
+ * Menelusuri pasangan paragraf ke belakang sampai versi `nomor`. Satu query per
+ * langkah versi, bukan per item. Null jika rantainya putus (paragraf baru).
+ */
+async function paragraphsAtVersion(targets: { key: string; paragraphId: string; nomor: number }[]) {
+  const found = new Map<string, { teks: string; hash: string } | null>();
+  let pending = targets.map((target) => ({ ...target, current: target.paragraphId }));
+  while (pending.length > 0) {
+    const rows = await prisma.paragraph.findMany({
+      where: { id: { in: [...new Set(pending.map(({ current }) => current))] } },
+      select: { id: true, teks: true, hash: true, matchedFromId: true, version: { select: { nomor: true } } },
+    });
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    const next: typeof pending = [];
+    for (const target of pending) {
+      const row = byId.get(target.current);
+      if (row && row.version.nomor <= target.nomor) found.set(target.key, row);
+      else if (row?.matchedFromId) next.push({ ...target, current: row.matchedFromId });
+      else found.set(target.key, null);
+    }
+    pending = next;
+  }
+  return found;
 }

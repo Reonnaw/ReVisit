@@ -14,7 +14,14 @@ import { highlightSegments } from "@/lib/revision/highlight";
 import { canClaim } from "@/lib/revision/status";
 import { addComment, claimItem } from "./actions";
 
-type Item = { id: string; kutipan: string; komentar: string; status: RevisionStatus; catatanKlaim: string | null };
+type Item = {
+  id: string;
+  kutipan: string;
+  komentar: string;
+  status: RevisionStatus;
+  catatanKlaim: string | null;
+  catatanDosen: string | null;
+};
 type Paragraph = { id: string; teks: string; items: Item[] };
 type Group = { bab: number; paragraphs: Paragraph[] };
 type Draft = { paragraphId: string; kutipan: string };
@@ -28,10 +35,12 @@ function paragraphOf(node: Node | null) {
 
 export function DraftArticle({
   groups,
+  orphanItems,
   canComment,
   canClaimItems,
 }: {
   groups: Group[];
+  orphanItems: Item[];
   canComment: boolean;
   canClaimItems: boolean;
 }) {
@@ -56,6 +65,21 @@ export function DraftArticle({
 
   return (
     <div className={draft ? "pb-80" : undefined}>
+      {orphanItems.length > 0 && (
+        <section aria-labelledby="orphan-heading" className="mx-auto mt-8 max-w-[70ch]">
+          <h2 id="orphan-heading" className="font-semibold">
+            Komentar pada paragraf yang sudah dihapus
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Paragrafnya tidak ada lagi di versi ini. Jika penghapusan itu memang perbaikannya, tandai sudah diperbaiki.
+          </p>
+          <ul className="mt-3 grid gap-2">
+            {orphanItems.map((item) => (
+              <ItemCard key={item.id} item={item} canClaimItem={canClaimItems && canClaim(item.status)} />
+            ))}
+          </ul>
+        </section>
+      )}
       <article className="mx-auto mt-8 max-w-[70ch] font-draft text-lg leading-relaxed">
         {groups.map(({ bab, paragraphs }, index) => (
           <section key={`${bab}-${index}`} className="mb-10">
@@ -149,6 +173,11 @@ function ItemCard({ item, canClaimItem }: { item: Item; canClaimItem: boolean })
       {item.catatanKlaim && (
         <p className="mt-2 text-sm">
           <span className="font-semibold">Catatan mahasiswa:</span> {item.catatanKlaim}
+        </p>
+      )}
+      {item.catatanDosen && (
+        <p className="mt-2 text-sm">
+          <span className="font-semibold">Catatan pembimbing:</span> {item.catatanDosen}
         </p>
       )}
       {canClaimItem && <ClaimForm itemId={item.id} />}

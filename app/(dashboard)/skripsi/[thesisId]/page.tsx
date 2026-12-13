@@ -1,4 +1,4 @@
-import { Download, FileText } from "lucide-react";
+import { Download, FileText, GitCompareArrows, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +8,9 @@ import { formatWaktu, THESIS_STATUS_LABEL, VERSION_SOURCE_LABEL } from "@/lib/la
 import { getThesisDetail } from "@/lib/services/thesis";
 import { StatusBadge } from "@/components/status-badge";
 import type { RevisionStatus } from "@/lib/generated/prisma/enums";
+import { buttonVariants } from "@/components/ui/button";
 import { ImportForm } from "./import-form";
+import { StatusForm } from "./status-form";
 
 const STATUS_ORDER: RevisionStatus[] = ["TERBUKA", "DIKLAIM", "DITOLAK", "DITERIMA"];
 
@@ -29,6 +31,7 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
   if (!thesis) notFound();
 
   const isOwner = user.id === thesis.mahasiswaId;
+  const isDosen = user.id === thesis.dosenId;
   const [latestVersion] = thesis.versions;
 
   return (
@@ -68,23 +71,47 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
               ))}
             </ul>
             {latestVersion && (
-              <Link
-                href={`/skripsi/${thesis.id}/versi/${latestVersion.nomor}`}
-                className="mt-3 inline-block font-medium text-primary hover:underline"
-              >
-                Lihat komentar di versi terbaru
-              </Link>
+              <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+                <Link
+                  href={`/skripsi/${thesis.id}/versi/${latestVersion.nomor}`}
+                  className="font-medium text-primary hover:underline"
+                >
+                  Lihat komentar di versi terbaru
+                </Link>
+                {thesis.itemCounts.DIKLAIM > 0 && (
+                  <Link
+                    href={`/skripsi/${thesis.id}/versi/${latestVersion.nomor}/perubahan`}
+                    className="font-medium text-primary hover:underline"
+                  >
+                    {isDosen ? "Tinjau klaim perbaikan" : "Lihat klaim yang menunggu tinjauan"}
+                  </Link>
+                )}
+              </div>
             )}
           </>
         )}
       </section>
 
+      {isDosen && (
+        <section className="mt-10">
+          <h2 className="mb-1 text-lg font-semibold">ACC</h2>
+          <p className="mb-4 text-muted-foreground">
+            Setelah ACC sempro, komentar revisi dan isi skripsi menjadi kartu latihan tanya jawab mahasiswa.
+          </p>
+          <StatusForm thesisId={thesis.id} status={thesis.status} />
+        </section>
+      )}
+
       {isOwner && (
         <section className="mt-10">
           <h2 className="text-lg font-semibold">Kirim draf baru</h2>
           <p className="mt-1 mb-4 text-muted-foreground">
-            Setiap impor menjadi versi baru. Tabel, gambar, dan rumus tampil sebagai penanda.
+            Tulis langsung di browser mulai dari versi terakhir, atau impor file Word. Keduanya menjadi versi baru.
           </p>
+          <Link href={`/skripsi/${thesis.id}/editor`} className={buttonVariants({ className: "mb-6" })}>
+            <PenLine aria-hidden />
+            {latestVersion ? `Edit versi ${latestVersion.nomor} di editor` : "Mulai menulis di editor"}
+          </Link>
           <ImportForm thesisId={thesis.id} />
         </section>
       )}
@@ -116,7 +143,7 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
                     <p className="mt-2 text-sm">{version.catatanMahasiswa}</p>
                   )}
                 </div>
-                <div className="flex shrink-0 gap-2">
+                <div className="flex shrink-0 flex-wrap gap-2">
                   <Link
                     href={`/skripsi/${thesis.id}/versi/${version.nomor}`}
                     className="inline-flex h-10 items-center gap-2 rounded-lg border bg-card px-4 text-sm font-medium hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
@@ -124,15 +151,22 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
                     <FileText aria-hidden className="size-4" />
                     Lihat
                   </Link>
-                  {version.fileKey && (
-                    <a
-                      href={`/api/skripsi/${thesis.id}/versi/${version.nomor}/unduh`}
-                      className="inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  {version.nomor > 1 && (
+                    <Link
+                      href={`/skripsi/${thesis.id}/versi/${version.nomor}/perubahan`}
+                      className="inline-flex h-10 items-center gap-2 rounded-lg border bg-card px-4 text-sm font-medium hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                     >
-                      <Download aria-hidden className="size-4" />
-                      Unduh .docx
-                    </a>
+                      <GitCompareArrows aria-hidden className="size-4" />
+                      Perubahan
+                    </Link>
                   )}
+                  <a
+                    href={`/api/skripsi/${thesis.id}/versi/${version.nomor}/unduh`}
+                    className="inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  >
+                    <Download aria-hidden className="size-4" />
+                    Unduh .docx
+                  </a>
                 </div>
               </li>
             ))}

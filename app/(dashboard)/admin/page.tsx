@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { requireRole } from "@/lib/auth/guard";
 import { ROLE_LABEL } from "@/lib/auth/roles";
 import { listUsers } from "@/lib/services/user";
+import { UserForm } from "./user-form";
 
 export const metadata: Metadata = { title: "Admin prodi" };
 
@@ -10,9 +11,12 @@ export default function AdminPage() {
   return (
     <>
       <h1 className="mb-6 text-2xl font-bold tracking-tight">Pengguna</h1>
-      <Suspense fallback={<p className="text-muted-foreground">Memuat daftar pengguna...</p>}>
-        <UserTable />
-      </Suspense>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <Suspense fallback={<p className="text-muted-foreground">Memuat daftar pengguna...</p>}>
+          <UserTable />
+        </Suspense>
+        <UserForm />
+      </div>
     </>
   );
 }
