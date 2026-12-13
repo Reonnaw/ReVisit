@@ -4,9 +4,9 @@ import { diffWords } from "./diff";
 import { matchParagraphs, similarity } from "./match";
 import { hashText, normalizeText } from "./normalize";
 
-const para = (teks: string) => {
+const para = (teks: string, bab = 1) => {
   const teksNormal = normalizeText(teks);
-  return { teksNormal, hash: hashText(teksNormal) };
+  return { bab, teksNormal, hash: hashText(teksNormal) };
 };
 
 describe("matchParagraphs", () => {
@@ -16,7 +16,7 @@ describe("matchParagraphs", () => {
     "Data dikumpulkan melalui wawancara dan observasi terhadap beberapa pemilik usaha kecil.",
     "[Tabel]",
     "Paragraf ini akan dihapus seluruhnya dari draf.",
-  ].map(para);
+  ].map((teks) => para(teks));
 
   it("memasangkan paragraf sama, paragraf yang diubah, dan menandai paragraf baru", () => {
     const v2 = [
@@ -25,7 +25,7 @@ describe("matchParagraphs", () => {
       "[Tabel]",
       "Data dikumpulkan melalui wawancara dan observasi terhadap 12 pemilik usaha kecil selama 4 minggu.",
       "[Tabel]",
-    ].map(para);
+    ].map((teks) => para(teks));
     expect(matchParagraphs(v1, v2)).toEqual([null, 0, 1, 2, 3]);
   });
 
@@ -40,10 +40,25 @@ describe("matchParagraphs", () => {
     expect(matchParagraphs(v1, [para(sama), para(sama)], [0, 0])).toEqual([0, null]);
   });
 
-  it("menghitung kemiripan dari kata yang sama", () => {
+  it("hanya memasangkan paragraf yang diubah di bab yang sama", () => {
+    const lama = [para("Data dikumpulkan melalui wawancara dan observasi terhadap beberapa pemilik usaha kecil.", 3)];
+    const diubah = "Data dikumpulkan melalui wawancara dan observasi terhadap 12 pemilik usaha kecil.";
+    expect(matchParagraphs(lama, [para(diubah, 3)])).toEqual([0]);
+    expect(matchParagraphs(lama, [para(diubah, 4)])).toEqual([null]);
+  });
+
+  it("menandai paragraf baru jika kemiripannya di bawah 0,6", () => {
+    const lama = [para("Pengujian dilakukan dengan metode black box.")];
+    const baru = [para("Pengujian dilakukan oleh dua penguji dengan metode lain.")];
+    expect(similarity(lama[0].teksNormal, baru[0].teksNormal)).toBeCloseTo(0.4);
+    expect(matchParagraphs(lama, baru)).toEqual([null]);
+  });
+
+  it("menghitung kemiripan Jaccard dari himpunan kata", () => {
     expect(similarity("a b c d", "a b c d")).toBe(1);
     expect(similarity("a b c d", "e f g h")).toBe(0);
-    expect(similarity("a b", "a c")).toBe(0.5);
+    expect(similarity("a b", "a c")).toBeCloseTo(1 / 3);
+    expect(similarity("a a b", "a b")).toBe(1);
   });
 });
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { MessageSquarePlus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -163,9 +164,18 @@ function ParagraphBlock({
 }
 
 function ItemCard({ item, canClaimItem }: { item: Item; canClaimItem: boolean }) {
+  const { thesisId } = useParams<{ thesisId: string }>();
   return (
     <li className="rounded-xl border bg-card p-4 text-base shadow-sm">
-      <StatusBadge status={item.status} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <StatusBadge status={item.status} />
+        <Link
+          href={`/skripsi/${thesisId}/revisi/${item.id}`}
+          className="rounded-md text-sm font-medium text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          Lihat riwayat
+        </Link>
+      </div>
       <p className="mt-2">{item.komentar}</p>
       <p className="mt-1 text-sm text-muted-foreground">
         Kutipan: <q>{item.kutipan}</q>

@@ -1,5 +1,6 @@
 import type {
   CardSource,
+  RevisionAction,
   RevisionStatus,
   SessionStatus,
   ThesisStatus,
@@ -49,6 +50,13 @@ export const REVISION_STATUS_LABEL: Record<RevisionStatus, string> = {
   DIKLAIM: "Diklaim selesai",
   DITERIMA: "Diterima",
   DITOLAK: "Belum sesuai",
+};
+
+export const REVISION_ACTION_LABEL: Record<RevisionAction, string> = {
+  DIBUAT: "Komentar dibuat",
+  DIKLAIM: "Diklaim selesai",
+  DITERIMA: "Perbaikan diterima",
+  DITOLAK: "Dikembalikan, belum sesuai",
 };
 
 export const SESSION_STATUS_LABEL: Record<SessionStatus, string> = {

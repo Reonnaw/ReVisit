@@ -1,29 +1,20 @@
-export type MatchInput = { hash: string; teksNormal: string };
+export type MatchInput = { bab: number; hash: string; teksNormal: string };
 
 /** Paragraf yang kemiripannya di bawah ini dianggap paragraf baru. */
-export const MIN_SIMILARITY = 0.5;
+export const MIN_SIMILARITY = 0.6;
 
 function words(teksNormal: string) {
   return teksNormal.split(" ").filter(Boolean);
 }
 
-/** Koefisien Dice atas kumpulan kata (kata berulang dihitung), 0 sampai 1. */
+/** Koefisien Jaccard atas himpunan kata, 0 sampai 1. */
 export function similarity(a: string, b: string): number {
-  const wordsA = words(a);
-  const wordsB = words(b);
-  if (wordsA.length + wordsB.length === 0) return 1;
-
-  const counts = new Map<string, number>();
-  for (const word of wordsA) counts.set(word, (counts.get(word) ?? 0) + 1);
+  const setA = new Set(words(a));
+  const setB = new Set(words(b));
+  if (setA.size + setB.size === 0) return 1;
   let shared = 0;
-  for (const word of wordsB) {
-    const count = counts.get(word);
-    if (count) {
-      shared++;
-      counts.set(word, count - 1);
-    }
-  }
-  return (2 * shared) / (wordsA.length + wordsB.length);
+  for (const word of setA) if (setB.has(word)) shared++;
+  return shared / (setA.size + setB.size - shared);
 }
 
 /**
@@ -59,10 +50,10 @@ export function matchParagraphs(
   });
 
   const candidates: [score: number, i: number, old: number][] = [];
-  newParas.forEach(({ teksNormal }, i) => {
+  newParas.forEach(({ bab, teksNormal }, i) => {
     if (result[i] !== null) return;
     oldParas.forEach((oldPara, old) => {
-      if (usedOld.has(old)) return;
+      if (usedOld.has(old) || oldPara.bab !== bab) return;
       const score = similarity(oldPara.teksNormal, teksNormal);
       if (score >= MIN_SIMILARITY) candidates.push([score, i, old]);
     });

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import type { RevisionAction, RevisionStatus } from "@/lib/generated/prisma/enums";
 import { canClaim, CLAIMABLE_STATUSES } from "@/lib/revision/status";
-import type { SessionUser } from "./access";
+import { canAccessThesis, type SessionUser } from "./access";
 import { UserError } from "./errors";
 
 export async function createRevisionItem(
@@ -140,6 +140,36 @@ export async function reviewRevisionItem(
     });
   });
   return { thesisId: item.thesisId };
+}
+
+/** Item revisi beserta seluruh event-nya. Null jika tidak ada atau bukan skripsi yang boleh diakses. */
+export async function getItemHistory(user: SessionUser, thesisId: string, itemId: string) {
+  const item = await prisma.revisionItem.findFirst({
+    where: { id: itemId, thesisId },
+    select: {
+      id: true,
+      kutipan: true,
+      komentar: true,
+      status: true,
+      orphan: true,
+      versiDibuat: true,
+      thesis: { select: { mahasiswaId: true, dosenId: true } },
+      paragraph: { select: { bab: true, teks: true, version: { select: { nomor: true } } } },
+      events: {
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          aksi: true,
+          catatan: true,
+          createdAt: true,
+          aktor: { select: { nama: true } },
+          version: { select: { nomor: true } },
+        },
+      },
+    },
+  });
+  if (!item || !canAccessThesis(user, item.thesis)) return null;
+  return item;
 }
 
 /** Kolom item revisi yang ditampilkan di penampil draf dan editor. */

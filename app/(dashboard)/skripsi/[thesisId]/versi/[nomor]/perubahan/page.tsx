@@ -72,9 +72,17 @@ async function Changes({ params }: Props) {
           <ul className="mt-4 grid gap-4">
             {claimed.map((item) => (
               <li key={item.id} className="rounded-xl border bg-card p-5 shadow-sm">
-                <p className="text-sm text-muted-foreground">
-                  {babLabel(item.bab)}, komentar dari versi {item.baselineNomor}
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm text-muted-foreground">
+                    {babLabel(item.bab)}, komentar dari versi {item.baselineNomor}
+                  </p>
+                  <Link
+                    href={`/skripsi/${thesis.id}/revisi/${item.id}`}
+                    className="rounded-md text-sm font-medium text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  >
+                    Lihat riwayat
+                  </Link>
+                </div>
                 <p className="mt-1 font-medium">{item.komentar}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Kutipan: <q>{item.kutipan}</q>
