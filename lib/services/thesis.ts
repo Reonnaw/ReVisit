@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { canAccessThesis, type SessionUser } from "./access";
 import { UserError } from "./errors";
 import { syncCards } from "./practice";
+import { todayInJakarta } from "./session";
 import { diffWords } from "@/lib/matching/diff";
 import { plainText } from "@/lib/skripsi/format";
 import { countItemsByStatus, itemViewSelect, listClaimedItems, paragraphsAtVersion, toItemView } from "./revision";
@@ -15,8 +16,9 @@ const latestVersion = {
   select: { nomor: true, uploadedAt: true },
 } as const;
 
-export function listThesesByMahasiswa(mahasiswaId: string) {
-  return prisma.thesis.findMany({
+/** Skripsi mahasiswa untuk dashboard: jumlah catatan per status dan jadwal terdekat yang belum lewat. */
+export async function listThesesByMahasiswa(mahasiswaId: string) {
+  const theses = await prisma.thesis.findMany({
     where: { mahasiswaId },
     select: {
       id: true,
@@ -24,8 +26,15 @@ export function listThesesByMahasiswa(mahasiswaId: string) {
       status: true,
       dosen: { select: { nama: true } },
       versions: latestVersion,
+      sessions: {
+        where: { status: { in: ["DIAJUKAN", "DISETUJUI"] }, tanggal: { gte: new Date(`${todayInJakarta()}T00:00:00Z`) } },
+        orderBy: [{ tanggal: "asc" }, { slotMulai: "asc" }],
+        take: 1,
+        select: { tanggal: true, slotMulai: true, slotSelesai: true, status: true },
+      },
     },
   });
+  return Promise.all(theses.map(async (thesis) => ({ ...thesis, itemCounts: await countItemsByStatus(thesis.id) })));
 }
 
 export function listThesesByDosen(dosenId: string) {
