@@ -43,7 +43,7 @@ Tema: *Empowering Innovation Through Technology*, subtema **Pendidikan dan Liter
 app/
   (publik)/          beranda, /tentang, /panduan (header dan footer bersama)
   (dashboard)/       halaman mahasiswa, dosen, admin, skripsi, jadwal, latihan
-  api/               unduh .docx per versi
+  api/               unduh .docx per versi, unggah dan tampilkan gambar skripsi
   masuk/             halaman login
 components/          komponen UI bersama; components/landing untuk beranda
 lib/
