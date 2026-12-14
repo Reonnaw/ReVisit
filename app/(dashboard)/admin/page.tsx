@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Admin prodi" };
 export default function AdminPage() {
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold tracking-tight">Pengguna</h1>
+      <h1 className="mb-6 font-draft text-3xl font-semibold tracking-[-0.02em]">Pengguna</h1>
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Suspense fallback={<p className="text-muted-foreground">Memuat daftar pengguna...</p>}>
           <UserTable />

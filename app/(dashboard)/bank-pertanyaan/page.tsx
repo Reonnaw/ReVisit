@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Bank pertanyaan" };
 export default function QuestionBankPage() {
   return (
     <>
-      <h1 className="text-2xl font-bold tracking-tight">Bank pertanyaan</h1>
+      <h1 className="font-draft text-3xl font-semibold tracking-[-0.02em]">Bank pertanyaan</h1>
       <p className="mt-2 mb-6 max-w-prose text-muted-foreground">
         Pertanyaan per bab yang sering muncul saat sempro. Setelah ACC sempro, setiap pertanyaan menjadi kartu latihan
         mahasiswa untuk bab yang ada di skripsinya, dipasangkan dengan paragraf yang paling berkaitan.
@@ -34,7 +34,7 @@ async function QuestionBank() {
         <div className="grid gap-8">
           {groupByBab(questions).map(({ bab, items }) => (
             <section key={bab}>
-              <h2 className="mb-3 font-semibold">{babLabel(bab)}</h2>
+              <h2 className="mb-3 font-draft text-lg font-semibold">{babLabel(bab)}</h2>
               <ul className="divide-y rounded-xl border bg-card shadow-sm">
                 {items.map(({ id, pertanyaan, dibuatOleh }) => (
                   <li key={id} className="flex items-start justify-between gap-4 p-4">

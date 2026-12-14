@@ -34,7 +34,7 @@ async function EditorLoader({ params }: Props) {
         <ArrowLeft aria-hidden className="size-4" />
         Kembali ke detail skripsi
       </Link>
-      <h1 className="mt-4 text-2xl font-bold tracking-tight text-balance">{data.thesis.judul}</h1>
+      <h1 className="mt-4 font-draft text-3xl font-semibold tracking-[-0.02em] text-balance">{data.thesis.judul}</h1>
       <DraftEditor thesisId={data.thesis.id} baseNomor={data.baseNomor} paragraphs={data.paragraphs} />
     </>
   );

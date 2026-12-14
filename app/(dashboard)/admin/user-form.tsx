@@ -34,7 +34,7 @@ export function UserForm() {
 
   return (
     <form action={action} className="grid gap-4 rounded-xl border bg-card p-5 shadow-sm">
-      <h2 className="font-semibold">Tambah akun</h2>
+      <h2 className="font-draft text-lg font-semibold">Tambah akun</h2>
       <div className="grid gap-2">
         <Label htmlFor="nama">Nama lengkap</Label>
         <Input id="nama" name="nama" required maxLength={100} defaultValue={state.values?.nama} />

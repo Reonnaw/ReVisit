@@ -24,7 +24,7 @@ export function QuestionForm() {
 
   return (
     <form action={action} className="grid gap-4 rounded-xl border bg-card p-5 shadow-sm">
-      <h2 className="font-semibold">Tambah pertanyaan</h2>
+      <h2 className="font-draft text-lg font-semibold">Tambah pertanyaan</h2>
       <div className="grid gap-2">
         <Label htmlFor="bab">Bab</Label>
         <select

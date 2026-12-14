@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Dashboard mahasiswa" };
 export default function MahasiswaPage() {
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold tracking-tight">Skripsiku</h1>
+      <h1 className="mb-6 font-draft text-3xl font-semibold tracking-[-0.02em]">Skripsiku</h1>
       <Suspense fallback={<p className="text-muted-foreground">Memuat skripsimu...</p>}>
         <ThesisList />
       </Suspense>
@@ -33,7 +33,7 @@ async function ThesisList() {
       {theses.map(({ id, judul, status, dosen, versions: [latest] }) => (
         <Card key={id}>
           <CardHeader>
-            <h2 className="text-lg font-semibold text-balance">
+            <h2 className="font-draft text-xl font-semibold text-balance">
               <Link href={`/skripsi/${id}`} className="hover:text-primary hover:underline">
                 {judul}
               </Link>

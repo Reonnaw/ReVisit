@@ -30,7 +30,7 @@ export function ThesisForm({ mahasiswa, dosen }: { mahasiswa: Person[]; dosen: P
   if (mahasiswa.length === 0 || dosen.length === 0) {
     return (
       <div className="rounded-xl border bg-card p-5 text-sm shadow-sm">
-        <h2 className="font-semibold">Daftarkan skripsi</h2>
+        <h2 className="font-draft text-lg font-semibold">Daftarkan skripsi</h2>
         <p className="mt-2 text-muted-foreground">
           {mahasiswa.length === 0
             ? "Semua mahasiswa sudah punya skripsi. Tambah akun mahasiswa di halaman Pengguna."
@@ -42,7 +42,7 @@ export function ThesisForm({ mahasiswa, dosen }: { mahasiswa: Person[]; dosen: P
 
   return (
     <form action={action} className="grid gap-4 rounded-xl border bg-card p-5 shadow-sm">
-      <h2 className="font-semibold">Daftarkan skripsi</h2>
+      <h2 className="font-draft text-lg font-semibold">Daftarkan skripsi</h2>
       <div className="grid gap-2">
         <Label htmlFor="judul">Judul</Label>
         <Textarea id="judul" name="judul" required minLength={10} maxLength={300} defaultValue={state.values?.judul} />

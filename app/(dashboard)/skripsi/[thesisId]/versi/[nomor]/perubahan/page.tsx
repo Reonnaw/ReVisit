@@ -45,7 +45,7 @@ async function Changes({ params }: Props) {
       </Link>
 
       <header className="mt-4 border-b pb-6">
-        <h1 className="text-2xl font-bold tracking-tight">
+        <h1 className="font-draft text-3xl font-semibold tracking-[-0.02em]">
           Perubahan versi {version.nomor}
           {rows && <span className="font-normal text-muted-foreground"> dari versi {version.nomor - 1}</span>}
         </h1>
@@ -61,7 +61,7 @@ async function Changes({ params }: Props) {
 
       {claimed.length > 0 && (
         <section aria-labelledby="klaim-heading" className="mt-8">
-          <h2 id="klaim-heading" className="text-lg font-semibold">
+          <h2 id="klaim-heading" className="font-draft text-xl font-semibold">
             Klaim perbaikan yang menunggu tinjauan ({claimed.length})
           </h2>
           <p className="mt-1 text-muted-foreground">
@@ -117,7 +117,7 @@ async function Changes({ params }: Props) {
       )}
 
       <section aria-labelledby="isi-heading" className="mt-10">
-        <h2 id="isi-heading" className="text-lg font-semibold">
+        <h2 id="isi-heading" className="font-draft text-xl font-semibold">
           Perubahan isi
         </h2>
         {!rows || !counts ? (

@@ -36,7 +36,7 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
 
   return (
     <>
-      <h1 className="text-2xl font-bold tracking-tight text-balance">{thesis.judul}</h1>
+      <h1 className="font-draft text-3xl font-semibold tracking-[-0.02em] text-balance">{thesis.judul}</h1>
       <dl className="mt-4 grid gap-4 sm:grid-cols-3">
         <div>
           <dt className="text-sm text-muted-foreground">Mahasiswa</dt>
@@ -55,7 +55,7 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
       </dl>
 
       <section className="mt-10">
-        <h2 className="text-lg font-semibold">Item revisi</h2>
+        <h2 className="font-draft text-xl font-semibold">Item revisi</h2>
         {Object.keys(thesis.itemCounts).length === 0 ? (
           <p className="mt-1 text-muted-foreground">
             Belum ada komentar dosen. Komentar muncul di bawah paragrafnya pada versi terbaru.
@@ -94,7 +94,7 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
 
       {isDosen && (
         <section className="mt-10">
-          <h2 className="mb-1 text-lg font-semibold">ACC</h2>
+          <h2 className="mb-1 font-draft text-xl font-semibold">ACC</h2>
           <p className="mb-4 text-muted-foreground">
             Setelah ACC sempro, komentar revisi dan isi skripsi menjadi kartu latihan tanya jawab mahasiswa.
           </p>
@@ -104,7 +104,7 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
 
       {isOwner && (
         <section className="mt-10">
-          <h2 className="text-lg font-semibold">Kirim draf baru</h2>
+          <h2 className="font-draft text-xl font-semibold">Kirim draf baru</h2>
           <p className="mt-1 mb-4 text-muted-foreground">
             Tulis langsung di browser mulai dari versi terakhir, atau impor file Word. Keduanya menjadi versi baru.
           </p>
@@ -117,7 +117,7 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
       )}
 
       <section className="mt-10">
-        <h2 className="mb-4 text-lg font-semibold">Riwayat versi</h2>
+        <h2 className="mb-4 font-draft text-xl font-semibold">Riwayat versi</h2>
         {thesis.versions.length === 0 ? (
           <p className="text-muted-foreground">
             {isOwner

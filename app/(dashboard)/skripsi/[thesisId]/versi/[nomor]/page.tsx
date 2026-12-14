@@ -47,7 +47,7 @@ async function Viewer({ params }: Props) {
       </Link>
 
       <header className="mt-4 border-b pb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Versi {version.nomor}</h1>
+        <h1 className="font-draft text-3xl font-semibold tracking-[-0.02em]">Versi {version.nomor}</h1>
         <p className="mt-1 text-muted-foreground">
           {VERSION_SOURCE_LABEL[version.sumber]}, {formatWaktu(version.uploadedAt)}
         </p>

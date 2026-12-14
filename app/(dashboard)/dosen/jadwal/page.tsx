@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Jadwal bimbingan" };
 export default function LecturerSchedulePage() {
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold tracking-tight">Jadwal bimbingan</h1>
+      <h1 className="mb-6 font-draft text-3xl font-semibold tracking-[-0.02em]">Jadwal bimbingan</h1>
       <Suspense fallback={<p className="text-muted-foreground">Memuat jadwal...</p>}>
         <LecturerSchedule />
       </Suspense>
@@ -56,7 +56,7 @@ async function LecturerSchedule() {
     <div className="grid gap-10">
       {groups.map(({ title, empty, items }) => (
         <section key={title} aria-label={title}>
-          <h2 className="mb-3 font-semibold">
+          <h2 className="mb-3 font-draft text-lg font-semibold">
             {title} <span className="font-normal text-muted-foreground tabular-nums">({items.length})</span>
           </h2>
           {items.length === 0 ? (

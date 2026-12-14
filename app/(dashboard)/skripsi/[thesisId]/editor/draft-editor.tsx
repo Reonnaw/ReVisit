@@ -548,7 +548,7 @@ function Preview({
 
   return (
     <div className="mx-auto mt-8 max-w-[70ch]">
-      <h2 className="text-lg font-semibold">
+      <h2 className="font-draft text-xl font-semibold">
         {baseNomor > 0 ? `Perubahan dibanding versi ${baseNomor}` : "Isi draf pertama"}
       </h2>
       <p className="mt-1 text-muted-foreground">

@@ -48,6 +48,8 @@
   --color-diff-removed: var(--diff-removed);
   --color-diff-removed-foreground: var(--diff-removed-foreground);
 
+  --shadow-sm: 0 1px 2px rgb(68 52 20 / 0.06), 0 2px 6px -2px rgb(68 52 20 / 0.08);
+
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: var(--radius);
@@ -55,25 +57,25 @@
 }
 
 :root {
-  --background: #f8fafc;
+  --background: #f6f2ea;
   --foreground: #0f172a;
-  --card: #ffffff;
+  --card: #fffdf8;
   --card-foreground: #0f172a;
-  --popover: #ffffff;
+  --popover: #fffdf8;
   --popover-foreground: #0f172a;
   --primary: #0f766e;
   --primary-hover: #115e59;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
+  --secondary: #ede6d9;
   --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
+  --muted: #ede6d9;
+  --muted-foreground: #57534e;
   /* Di shadcn/ui, "accent" adalah latar hover/terpilih, bukan warna aksen merek. */
   --accent: #f0fdfa;
   --accent-foreground: #115e59;
   --destructive: #be123c;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
+  --border: #e2d9c8;
+  --input: #e2d9c8;
   --ring: #14b8a6;
   --radius: 0.5rem;
 
@@ -93,20 +95,12 @@
   --diff-removed: #ffe4e6;
   --diff-removed-foreground: #9f1239;
 
-  /* Tinta merah pulpen dosen: coretan, catatan margin, dan stempel di halaman publik. */
+  /* Tinta merah pulpen dosen: coretan, catatan margin, dan stempel. */
   --ink-red: #b42318;
 }
 
-/* Halaman publik bernuansa kertas. Variabel ditimpa hanya di dalam .paper agar dashboard tidak berubah. */
-.paper {
-  --background: #f6f2ea;
-  --card: #fffdf8;
-  --muted: #ede6d9;
-  --muted-foreground: #57534e;
-  --border: #e2d9c8;
-  --input: #e2d9c8;
-}
-.paper ::selection {
+/* Seluruh situs bernuansa kertas skripsi; sorotan teks seperti stabilo. */
+::selection {
   background: #fde68a;
   color: #0f172a;
 }

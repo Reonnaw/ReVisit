@@ -19,7 +19,7 @@ const BOX_HINT: Record<number, string> = {
 export default function PracticePage() {
   return (
     <>
-      <h1 className="text-2xl font-bold tracking-tight">Latihan sempro</h1>
+      <h1 className="font-draft text-3xl font-semibold tracking-[-0.02em]">Latihan sempro</h1>
       <Suspense fallback={<p className="mt-6 text-muted-foreground">Memuat kartu latihan...</p>}>
         <Practice />
       </Suspense>
@@ -41,7 +41,7 @@ async function Practice() {
   if (overview.thesis.status === "BIMBINGAN") {
     return (
       <div className="mt-6 max-w-prose rounded-xl border bg-card p-5 shadow-sm">
-        <h2 className="font-semibold">Latihan terbuka setelah ACC sempro</h2>
+        <h2 className="font-draft text-lg font-semibold">Latihan terbuka setelah ACC sempro</h2>
         <p className="mt-2 text-muted-foreground">
           Begitu pembimbing memberi ACC, komentar revisi, bank pertanyaan prodi, dan kalimat penting dari skripsimu menjadi
           kartu tanya jawab. Kartu yang sudah kamu kuasai muncul lebih jarang.
@@ -68,7 +68,7 @@ async function Practice() {
 
       <aside className="grid gap-8">
         <section aria-labelledby="kotak-heading">
-          <h2 id="kotak-heading" className="font-semibold">
+          <h2 id="kotak-heading" className="font-draft text-lg font-semibold">
             Kotak kartu
           </h2>
           <dl className="mt-3 grid gap-2">
@@ -95,7 +95,7 @@ async function Practice() {
 
         {overview.aiEnabled && (
           <section aria-labelledby="ai-heading">
-            <h2 id="ai-heading" className="font-semibold">
+            <h2 id="ai-heading" className="font-draft text-lg font-semibold">
               Pertanyaan dari isi bab
             </h2>
             <p className="mt-1 mb-3 text-sm text-muted-foreground">

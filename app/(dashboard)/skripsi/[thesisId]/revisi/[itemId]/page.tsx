@@ -39,7 +39,7 @@ async function ItemHistory({ params }: Props) {
       </Link>
 
       <header className="mt-4 border-b pb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Riwayat item revisi</h1>
+        <h1 className="font-draft text-3xl font-semibold tracking-[-0.02em]">Riwayat item revisi</h1>
         <p className="mt-1 text-muted-foreground">
           {babLabel(paragraph.bab)}, komentar dari versi {item.versiDibuat}
         </p>
@@ -51,7 +51,7 @@ async function ItemHistory({ params }: Props) {
       </header>
 
       <section aria-labelledby="paragraf-heading" className="mt-8">
-        <h2 id="paragraf-heading" className="text-lg font-semibold">
+        <h2 id="paragraf-heading" className="font-draft text-xl font-semibold">
           {item.orphan ? `Paragraf terakhir sebelum dihapus (versi ${paragraph.version.nomor})` : "Paragraf sekarang"}
         </h2>
         <p className="mt-3 max-w-[70ch] font-draft text-lg leading-relaxed">
@@ -68,7 +68,7 @@ async function ItemHistory({ params }: Props) {
       </section>
 
       <section aria-labelledby="riwayat-heading" className="mt-10">
-        <h2 id="riwayat-heading" className="text-lg font-semibold">
+        <h2 id="riwayat-heading" className="font-draft text-xl font-semibold">
           Riwayat
         </h2>
         <ol className="mt-4 grid gap-6 border-l-2 pl-6">

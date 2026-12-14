@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Skripsi" };
 export default function AdminThesisPage() {
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold tracking-tight">Skripsi</h1>
+      <h1 className="mb-6 font-draft text-3xl font-semibold tracking-[-0.02em]">Skripsi</h1>
       <Suspense fallback={<p className="text-muted-foreground">Memuat daftar skripsi...</p>}>
         <ThesisAdmin />
       </Suspense>
