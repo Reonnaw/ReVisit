@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Brand } from "@/components/brand";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 
 function Added({ children }: { children: string }) {
@@ -36,9 +37,7 @@ const roles = [
 export default function LandingPage() {
   return (
     <>
-      <header className="mx-auto flex w-full max-w-6xl items-center px-4 py-5 sm:px-6">
-        <Brand />
-      </header>
+      <SiteHeader />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-6">
         <section className="grid items-center gap-10 py-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:py-20">
@@ -83,6 +82,8 @@ export default function LandingPage() {
           ))}
         </section>
       </main>
+
+      <SiteFooter />
     </>
   );
 }

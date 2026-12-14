@@ -31,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
+      data-scroll-behavior="smooth"
       className={`${jakarta.variable} ${sourceSerif.variable} ${tinos.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>

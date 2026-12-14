@@ -98,6 +98,13 @@
   }
   html {
     @apply font-sans;
+    /* Tautan #bagian tidak tertutup header yang menempel di atas. */
+    scroll-padding-top: 5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   body {
     @apply bg-background text-foreground;
