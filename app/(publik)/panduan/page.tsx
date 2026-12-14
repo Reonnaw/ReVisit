@@ -112,16 +112,20 @@ export default function GuidePage() {
       </header>
 
       {guides.map(({ id, role, intro, steps }) => (
-        <section key={id} id={id} aria-labelledby={`${id}-judul`} className="border-t py-12">
+        <section key={id} id={id} aria-labelledby={`${id}-judul`} className="group border-t py-12">
           <Reveal>
-            <h2 id={`${id}-judul`} className="font-draft text-2xl font-semibold tracking-[-0.01em] sm:text-3xl">
+            <h2 id={`${id}-judul`} className="font-draft text-2xl font-semibold tracking-[-0.01em] decoration-ink-red decoration-2 underline-offset-8 group-target:underline sm:text-3xl">
               {role}
             </h2>
             <p className="mt-2 text-muted-foreground">{intro}</p>
           </Reveal>
+          {/* Garis putus-putus menyambung nomor langkah seperti alur revisi. */}
           <ol className="mt-8 space-y-6">
             {steps.map(({ title, text }, i) => (
-              <li key={title}>
+              <li
+                key={title}
+                className="relative not-last:before:absolute not-last:before:top-8 not-last:before:-bottom-6 not-last:before:left-4 not-last:before:border-l not-last:before:border-dashed not-last:before:border-muted-foreground/40"
+              >
                 <Reveal delay={i * 80} className="flex gap-4">
                   <span
                     aria-hidden
