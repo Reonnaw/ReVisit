@@ -1,36 +1,134 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ReVisit
 
-## Getting Started
+Web bimbingan skripsi yang berpusat pada perubahan. ReVisit memasangkan setiap
+paragraf draf dengan versi sebelumnya, sehingga dosen pembimbing cukup meninjau
+bagian yang berubah, dan catatan revisi ikut berpindah ke versi baru tanpa hilang.
 
-First, run the development server:
+Tema: *Empowering Innovation Through Technology*, subtema **Pendidikan dan Literasi**.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Masalah dan solusi
+
+| Masalah | Solusi di ReVisit |
+| --- | --- |
+| Dosen membaca ulang seluruh draf untuk mencari bagian yang diperbaiki. | Paragraf dipasangkan antarversi (Jaccard ≥ 0,6 di bab yang sama) dan perubahannya ditampilkan kata per kata. |
+| Catatan revisi tercecer di chat dan email. | Catatan menempel pada paragraf dan ikut pindah ke paragraf pasangannya di versi berikutnya. |
+| Klaim “sudah direvisi” sulit dicek. | Sidik teks paragraf dibandingkan; klaim pada paragraf yang tidak berubah diberi peringatan. |
+| Persiapan seminar proposal tidak terarah. | Kartu latihan dari skripsi sendiri dan bank pertanyaan dosen, diulang dengan sistem Leitner. |
+
+## Fitur
+
+- **Mahasiswa**: impor `.docx` atau menulis di editor berformat A4, riwayat versi, unduh `.docx`, menandai catatan yang sudah diperbaiki, mengajukan jadwal bimbingan, latihan sempro.
+- **Dosen**: daftar perubahan per versi, catatan pada paragraf, menerima atau mengembalikan klaim, riwayat setiap catatan, jadwal bimbingan dengan ringkasan, status ACC, bank pertanyaan.
+- **Admin prodi**: kelola akun, daftarkan skripsi dan pembimbingnya, kelola bank pertanyaan.
+- **Halaman publik**: beranda, [tentang](app/(publik)/tentang/page.tsx), dan [panduan](app/(publik)/panduan/page.tsx) per peran.
+
+## Teknologi
+
+| Bagian | Teknologi |
+| --- | --- |
+| Aplikasi | Next.js 16 (App Router, Server Components, Server Actions), React 19, TypeScript |
+| Tampilan | Tailwind CSS 4, shadcn/ui, Lucide |
+| Data | PostgreSQL (Supabase) melalui Prisma 7 |
+| Berkas | Supabase Storage privat dengan signed URL |
+| Autentikasi | Auth.js v5 (credentials, bcrypt), akses per peran |
+| Dokumen | mammoth (baca `.docx`), docx (buat `.docx`) |
+| Validasi & uji | Zod, Vitest |
+| AI (opsional) | Groq API untuk soal latihan tambahan |
+
+## Struktur proyek
+
+```
+app/
+  (publik)/          beranda, /tentang, /panduan (header dan footer bersama)
+  (dashboard)/       halaman mahasiswa, dosen, admin, skripsi, jadwal, latihan
+  api/               unduh .docx per versi
+  masuk/             halaman login
+components/          komponen UI bersama; components/landing untuk beranda
+lib/
+  services/          logika bisnis dan pemeriksaan akses, satu-satunya pintu ke database
+  matching/          normalisasi teks, kemiripan Jaccard, pemasangan paragraf, diff kata
+  docx/              parsing dan pembuatan .docx
+  practice/          kartu isian dan jadwal Leitner
+  auth/  storage/  ai/  editor/  revision/  landing/
+prisma/              skema, migrasi, dan data contoh
+proxy.ts             pengalihan cepat berdasarkan peran sebelum halaman dirender
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Setiap halaman dan Server Action memanggil `lib/services`, yang memeriksa peran dan
+kepemilikan skripsi sebelum membaca atau menulis data. Logika murni (pencocokan,
+diff, parsing, latihan) berada di `lib/` dan diuji dengan Vitest.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Menjalankan secara lokal
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Prasyarat
 
-## Learn More
+- Node.js 20 atau lebih baru
+- pnpm 10 (`corepack enable`)
+- Proyek [Supabase](https://supabase.com) (database PostgreSQL dan Storage)
 
-To learn more about Next.js, take a look at the following resources:
+### Langkah
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Pasang dependensi. Prisma Client dibuat otomatis setelah instalasi.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   pnpm install
+   ```
 
-## Deploy on Vercel
+2. Salin contoh environment lalu isi nilainya.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   cp .env.example .env
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   | Variabel | Keterangan |
+   | --- | --- |
+   | `DATABASE_URL` | Supabase transaction pooler (port 6543), dipakai aplikasi |
+   | `DIRECT_URL` | Supabase session pooler (port 5432), dipakai migrasi dan seed |
+   | `AUTH_SECRET` | `node -e "console.log(crypto.randomBytes(32).toString('base64'))"` |
+   | `SUPABASE_URL` | URL proyek Supabase |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Service role key, hanya dipakai di server |
+   | `GROQ_API_KEY` | Opsional; jika kosong, pembuatan soal dengan AI disembunyikan |
+
+3. Di Supabase Storage, buat bucket **privat** bernama `drafts`.
+
+4. Jalankan migrasi dan isi data contoh.
+
+   ```bash
+   pnpm db:migrate
+   pnpm db:seed
+   ```
+
+5. Jalankan server pengembangan, lalu buka <http://localhost:3000>.
+
+   ```bash
+   pnpm dev
+   ```
+
+### Akun contoh
+
+Semua akun dari `pnpm db:seed` memakai kata sandi `revisit123`.
+
+| Peran | Email |
+| --- | --- |
+| Admin | `admin@revisit.test` |
+| Dosen | `nailah@revisit.test` |
+| Mahasiswa | `arif@revisit.test` |
+
+Mahasiswa contoh sudah memiliki skripsi dengan dua versi dan catatan revisi.
+
+## Skrip
+
+| Perintah | Fungsi |
+| --- | --- |
+| `pnpm dev` | Server pengembangan |
+| `pnpm build` / `pnpm start` | Build dan jalankan versi produksi |
+| `pnpm test` | Unit test (Vitest) |
+| `pnpm typecheck` | Pemeriksaan tipe TypeScript |
+| `pnpm lint` | ESLint |
+| `pnpm db:migrate` | Terapkan migrasi Prisma |
+| `pnpm db:seed` | Isi data contoh |
+
+## Deploy
+
+Aplikasi dapat di-deploy ke Vercel. Isi variabel environment yang sama seperti di
+atas, lalu jalankan `pnpm db:migrate` sekali terhadap database produksi.
