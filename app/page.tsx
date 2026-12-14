@@ -1,4 +1,5 @@
 import { Hero } from "@/components/landing/hero";
+import { HowItWorks } from "@/components/landing/how-it-works";
 import { Problem } from "@/components/landing/problem";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -26,6 +27,7 @@ export default function LandingPage() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-6">
         <Hero />
         <Problem />
+        <HowItWorks />
 
         <section className="grid gap-8 border-t pt-10 md:grid-cols-3">
           {roles.map(({ title, text }) => (
