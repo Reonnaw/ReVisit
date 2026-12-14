@@ -31,7 +31,10 @@ export function Typewriter({ phrases }: { phrases: readonly string[] }) {
       <span aria-hidden className="inline-grid">
         <span className="invisible col-start-1 row-start-1">{longest}</span>
         <span className="col-start-1 row-start-1">
-          {phrases[state.phrase].slice(0, state.length)}
+          {/* Saat dihapus, kalimat dicoret tinta merah seperti koreksi dosen. */}
+          <span className={state.deleting ? "text-ink-red line-through decoration-2" : undefined}>
+            {phrases[state.phrase].slice(0, state.length)}
+          </span>
           {/* Inline biasa, bukan inline-block, agar kursor tidak turun sendirian ke baris baru. */}
           <span className="ml-0.5 animate-caret-blink border-l-[0.08em] border-current motion-reduce:animate-none" />
         </span>

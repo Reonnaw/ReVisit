@@ -1,100 +1,117 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Typewriter } from "./typewriter";
 
 const PHRASES = [
   "bukan seluruh skripsi.",
-  "bukan delapan puluh halaman.",
-  "bukan menebak dari Bab 1.",
+  "bukan puluhan halaman lagi.",
+  "bukan semua bab dari awal.",
 ] as const;
 
 /** Potongan demo muncul satu per satu, berurutan sesuai `step`. */
-function Step({ step, children }: { step: number; children: ReactNode }) {
+function Step({ step, className, children }: { step: number; className?: string; children: ReactNode }) {
   return (
     <span
-      className="inline-block animate-in fill-mode-backwards fade-in slide-in-from-bottom-1 duration-500 motion-reduce:animate-none"
-      style={{ "--tw-animation-delay": `${400 + step * 450}ms` } as CSSProperties}
+      className={`animate-in fill-mode-backwards fade-in duration-500 motion-reduce:animate-none ${className ?? ""}`}
+      style={{ "--tw-animation-delay": `${500 + step * 500}ms` } as CSSProperties}
     >
       {children}
     </span>
   );
 }
 
-function Added({ step, children }: { step: number; children: string }) {
+/** Gaya track changes: yang dihapus dicoret tinta merah, yang ditambah digarisbawahi. */
+function Removed({ step, children }: { step: number; children: string }) {
   return (
     <Step step={step}>
-      <ins className="rounded-sm bg-diff-added px-0.5 text-diff-added-foreground no-underline">
-        {children}
-      </ins>
+      <del className="text-ink-red decoration-ink-red decoration-2">{children}</del>
     </Step>
   );
 }
 
-function Removed({ step, children }: { step: number; children: string }) {
+function Added({ step, children }: { step: number; children: string }) {
   return (
     <Step step={step}>
-      <del className="rounded-sm bg-diff-removed px-0.5 text-diff-removed-foreground">
-        {children}
-      </del>
+      <ins className="text-primary decoration-primary decoration-2 underline-offset-3">{children}</ins>
     </Step>
+  );
+}
+
+function SkripsiPage() {
+  return (
+    <figure className="relative mx-auto w-full max-w-[34rem]">
+      <div className="relative bg-card px-6 pt-8 pb-14 font-skripsi text-[15px] leading-[1.75] shadow-[0_1px_2px_rgb(68_52_20/0.08),0_18px_40px_-18px_rgb(68_52_20/0.35)] sm:px-10 sm:pr-44">
+        {/* Batas area komentar, seperti panel markup di Word. */}
+        <span aria-hidden className="absolute inset-y-0 right-40 hidden border-l border-dashed border-border sm:block" />
+        <p className="text-right text-sm">23</p>
+        <p className="text-center font-bold">BAB III</p>
+        <p className="text-center font-bold">METODE PENELITIAN</p>
+        <p className="mt-5 font-bold">3.2 Teknik Pengumpulan Data</p>
+
+        <p className="relative text-justify indent-8">
+          Data dikumpulkan melalui wawancara dan observasi terhadap{" "}
+          <Removed step={1}>beberapa</Removed> <Added step={2}>12</Added> pemilik usaha
+          kecil <Added step={3}>selama 4 minggu</Added> di Kecamatan Lohbener.
+          {/* Catatan dosen di margin kanan pada layar lebar, di bawah paragraf pada layar kecil. */}
+          <span className="mt-3 block indent-0 text-left font-draft text-sm leading-snug text-ink-red italic sm:absolute sm:top-1 sm:-right-40 sm:mt-0 sm:w-36">
+            Sebutkan jumlah responden dan lamanya.
+            <span className="mt-1 block font-sans text-xs not-italic text-muted-foreground">Catatan dosen, versi 4</span>
+          </span>
+        </p>
+        <p className="mt-1 text-justify indent-8 text-muted-foreground">
+          Wawancara dilakukan secara semi-terstruktur agar pemilik usaha dapat
+          menjelaskan cara mereka mencatat stok sehari-hari.
+        </p>
+      </div>
+
+      <Step step={4} className="absolute right-4 bottom-4 block zoom-in-150 sm:right-8 sm:bottom-6">
+        <span className="block -rotate-6 rounded-md border-[3px] border-double border-status-diterima px-3 py-1 text-center font-sans text-status-diterima">
+          <span className="block text-sm font-bold tracking-[0.2em]">DITERIMA</span>
+          <span className="block text-[11px] font-medium">Versi 5 · 14 Des 2026</span>
+        </span>
+      </Step>
+      <figcaption className="sr-only">
+        Contoh revisi di ReVisit: kata “beberapa” diganti “12” dan ditambah “selama 4 minggu”
+        sesuai catatan dosen, lalu perbaikannya diterima.
+      </figcaption>
+    </figure>
   );
 }
 
 export function Hero() {
   return (
-    <section className="grid items-center gap-10 py-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:py-20">
+    <section className="grid items-center gap-12 pt-10 pb-16 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:pt-16 lg:pb-24">
       <div>
-        <p className="text-sm font-semibold tracking-wide text-primary uppercase">
-          Bimbingan skripsi berbasis versi
-        </p>
-        <h1 className="mt-4 text-4xl leading-[1.1] font-bold tracking-tight sm:text-5xl lg:text-6xl">
+        <h1 className="font-draft text-[2.6rem] leading-[1.08] font-semibold tracking-[-0.02em] sm:text-6xl">
           Tinjau yang berubah,{" "}
-          <span className="block text-primary">
+          <span className="block italic">
             <Typewriter phrases={PHRASES} />
           </span>
         </h1>
-        <p className="mt-6 max-w-prose text-muted-foreground sm:text-lg">
+        <p className="mt-6 max-w-[34rem] text-muted-foreground sm:text-lg">
           ReVisit memasangkan setiap paragraf dengan versi sebelumnya. Dosen
           langsung melihat apa yang diperbaiki, dan catatan revisi ikut
           berpindah ke versi baru tanpa hilang.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Button asChild size="lg">
             <Link href="/beranda" prefetch={false}>
               Masuk
             </Link>
           </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link href="#cara-kerja">Lihat cara kerjanya</Link>
-          </Button>
+          <Link
+            href="#cara-kerja"
+            className="group inline-flex items-center gap-1.5 rounded-sm font-medium underline decoration-border underline-offset-4 outline-none hover:decoration-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            Lihat cara kerjanya
+            <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+          </Link>
         </div>
       </div>
 
-      <figure className="rounded-xl border bg-card p-5 shadow-sm sm:p-7">
-        <figcaption className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-          <span>Bab 3, paragraf 2</span>
-          <span className="rounded-full bg-muted px-2.5 py-0.5 font-medium">Versi 4 → Versi 5</span>
-        </figcaption>
-        <p className="mt-4 rounded-lg border border-warning/40 bg-warning-background px-4 py-3 text-sm">
-          <span className="font-semibold">Catatan dosen di versi 4:</span> Sebutkan
-          jumlah responden dan lama pengumpulan data.
-        </p>
-        <p className="mt-5 font-draft text-lg leading-relaxed">
-          Data dikumpulkan melalui wawancara dan observasi terhadap{" "}
-          <Removed step={1}>beberapa</Removed> <Added step={2}>12</Added> pemilik
-          usaha kecil <Added step={3}>selama 4 minggu</Added>.
-        </p>
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-sm">
-          <Step step={4}>
-            <span className="text-muted-foreground">Diklaim selesai oleh mahasiswa</span>
-          </Step>
-          <Step step={5}>
-            <StatusBadge status="DITERIMA" />
-          </Step>
-        </div>
-      </figure>
+      <SkripsiPage />
     </section>
   );
 }
