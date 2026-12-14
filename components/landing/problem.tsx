@@ -1,22 +1,21 @@
-import { FileText, MessageSquareText, TriangleAlert } from "lucide-react";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
 
-const problems = [
+const rows = [
   {
-    icon: FileText,
-    title: "Dosen membaca ulang seluruh dokumen",
-    text: "Draf baru datang sebagai file utuh. Untuk menemukan satu kalimat yang diperbaiki, dosen menelusuri puluhan halaman lagi.",
+    problem: "Dosen membaca ulang seluruh draf",
+    detail: "Draf baru datang sebagai file utuh. Untuk menemukan satu kalimat yang diperbaiki, dosen menelusuri puluhan halaman lagi.",
+    answer: "Hanya paragraf yang berubah yang ditampilkan, dengan kata yang dihapus dan ditambahkan disorot.",
   },
   {
-    icon: MessageSquareText,
-    title: "Catatan revisi tercecer",
-    text: "Komentar tersebar di chat, email, dan kertas coretan. Saat versi berganti, tidak jelas catatan mana yang sudah ditangani.",
+    problem: "Catatan revisi tercecer di chat dan email",
+    detail: "Saat versi berganti, tidak jelas catatan mana yang sudah ditangani dan mana yang terlewat.",
+    answer: "Catatan ditulis langsung pada paragrafnya dan ikut pindah ke paragraf yang sama di versi berikutnya.",
   },
   {
-    icon: TriangleAlert,
-    title: "Klaim “sudah direvisi” sulit dicek",
-    text: "Mahasiswa merasa sudah memperbaiki, padahal paragrafnya tidak berubah. Keduanya baru sadar di pertemuan berikutnya.",
+    problem: "Klaim “sudah direvisi” sulit dicek",
+    detail: "Mahasiswa merasa sudah memperbaiki, padahal paragrafnya tidak berubah. Keduanya baru sadar di pertemuan berikutnya.",
+    answer: "Klaim pada paragraf yang teksnya sama persis langsung diberi tanda peringatan untuk dosen.",
   },
 ];
 
@@ -28,25 +27,24 @@ export function Problem() {
         untuk mencari apa yang berubah.
       </SectionHeading>
 
-      <div className="mt-10 grid gap-4 md:grid-cols-3">
-        {problems.map(({ icon: Icon, title, text }, i) => (
-          <Reveal key={title} delay={i * 120} className="rounded-xl border bg-card p-6">
-            <Icon aria-hidden className="size-6 text-destructive" />
-            <h3 className="mt-4 font-semibold">{title}</h3>
-            <p className="mt-2 text-muted-foreground">{text}</p>
-          </Reveal>
+      <ul className="mt-12">
+        {rows.map(({ problem, detail, answer }, i) => (
+          <li key={problem}>
+            <Reveal delay={i * 100} className="grid gap-4 border-t py-8 md:grid-cols-2 md:gap-12">
+              <div>
+                <p className="font-draft text-xl font-semibold sm:text-2xl">
+                  <span className="ink-strike">{problem}</span>
+                </p>
+                <p className="mt-2 text-muted-foreground">{detail}</p>
+              </div>
+              <p className="self-end md:text-lg">
+                <span className="font-semibold text-primary">Di ReVisit: </span>
+                {answer}
+              </p>
+            </Reveal>
+          </li>
         ))}
-      </div>
-
-      <Reveal className="mt-10 rounded-xl bg-primary px-6 py-8 text-primary-foreground sm:px-10">
-        <p className="text-xl font-semibold text-balance sm:text-2xl">
-          ReVisit menjawab ketiganya dengan satu ide: setiap paragraf punya riwayat.
-        </p>
-        <p className="mt-2 text-primary-foreground/85">
-          Paragraf versi baru dipasangkan dengan versi lamanya, sehingga perubahan,
-          catatan dosen, dan status revisinya selalu terlihat di tempat yang sama.
-        </p>
-      </Reveal>
+      </ul>
     </section>
   );
 }
