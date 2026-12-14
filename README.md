@@ -1,3 +1,5 @@
+<img src="app/icon.svg" alt="Logo ReVisit" width="64" height="64">
+
 # ReVisit
 
 Web bimbingan skripsi yang berpusat pada perubahan. ReVisit memasangkan setiap
