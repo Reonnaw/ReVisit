@@ -1,23 +1,6 @@
-import Link from "next/link";
+import { Hero } from "@/components/landing/hero";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { Button } from "@/components/ui/button";
-
-function Added({ children }: { children: string }) {
-  return (
-    <ins className="rounded-sm bg-diff-added px-0.5 text-diff-added-foreground no-underline">
-      {children}
-    </ins>
-  );
-}
-
-function Removed({ children }: { children: string }) {
-  return (
-    <del className="rounded-sm bg-diff-removed px-0.5 text-diff-removed-foreground">
-      {children}
-    </del>
-  );
-}
 
 const roles = [
   {
@@ -40,38 +23,7 @@ export default function LandingPage() {
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-6">
-        <section className="grid items-center gap-10 py-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:py-20">
-          <div>
-            <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance sm:text-5xl">
-              Tinjau yang berubah, bukan seluruh skripsi.
-            </h1>
-            <p className="mt-5 max-w-prose text-muted-foreground sm:text-lg">
-              ReVisit memasangkan setiap paragraf dengan versi sebelumnya,
-              sehingga dosen langsung melihat apa yang sudah diperbaiki
-              mahasiswa.
-            </p>
-            <Button asChild size="lg" className="mt-8">
-              <Link href="/beranda" prefetch={false}>
-                Masuk
-              </Link>
-            </Button>
-          </div>
-
-          <figure className="rounded-xl border bg-card p-5 shadow-sm sm:p-7">
-            <figcaption className="text-sm text-muted-foreground">
-              Contoh tampilan perubahan, Bab 3
-            </figcaption>
-            <p className="mt-4 font-draft text-lg leading-relaxed">
-              Data dikumpulkan melalui wawancara dan observasi terhadap{" "}
-              <Removed>beberapa</Removed> <Added>12</Added> pemilik usaha kecil{" "}
-              <Added>selama 4 minggu</Added>.
-            </p>
-            <p className="mt-5 border-t pt-4 text-sm">
-              <span className="font-semibold">Komentar dosen:</span> Sebutkan
-              jumlah responden dan lama pengumpulan data.
-            </p>
-          </figure>
-        </section>
+        <Hero />
 
         <section className="grid gap-8 border-t pt-10 md:grid-cols-3">
           {roles.map(({ title, text }) => (
