@@ -41,6 +41,8 @@
   --color-warning: var(--warning);
   --color-warning-background: var(--warning-background);
 
+  --color-ink-red: var(--ink-red);
+
   --color-diff-added: var(--diff-added);
   --color-diff-added-foreground: var(--diff-added-foreground);
   --color-diff-removed: var(--diff-removed);
@@ -90,6 +92,23 @@
   --diff-added-foreground: #166534;
   --diff-removed: #ffe4e6;
   --diff-removed-foreground: #9f1239;
+
+  /* Tinta merah pulpen dosen: coretan, catatan margin, dan stempel di halaman publik. */
+  --ink-red: #b42318;
+}
+
+/* Halaman publik bernuansa kertas. Variabel ditimpa hanya di dalam .paper agar dashboard tidak berubah. */
+.paper {
+  --background: #f6f2ea;
+  --card: #fffdf8;
+  --muted: #ede6d9;
+  --muted-foreground: #57534e;
+  --border: #e2d9c8;
+  --input: #e2d9c8;
+}
+.paper ::selection {
+  background: #fde68a;
+  color: #0f172a;
 }
 
 @layer base {

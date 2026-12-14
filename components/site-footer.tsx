@@ -10,7 +10,7 @@ const links = [
 /** Footer halaman publik. */
 export function SiteFooter() {
   return (
-    <footer className="border-t bg-card">
+    <footer className="border-t bg-muted">
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:grid-cols-[1.5fr_1fr] sm:px-6">
         <div>
           <Brand />
