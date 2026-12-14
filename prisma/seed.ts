@@ -14,11 +14,7 @@ const DEMO_THESIS_ID = "demo-skripsi";
 const users = [
   { email: "admin@revisit.test", nama: "Admin Prodi", role: "ADMIN", nimNidn: "ADM001" },
   { email: "nailah@revisit.test", nama: "Nailah", role: "DOSEN", nimNidn: "0011223301" },
-  { email: "dosen2@revisit.test", nama: "Hendra Saputra", role: "DOSEN", nimNidn: "0011223302" },
   { email: "arif@revisit.test", nama: "Arif", role: "MAHASISWA", nimNidn: "220101001" },
-  { email: "mahasiswa2@revisit.test", nama: "Laras Ayuningtyas", role: "MAHASISWA", nimNidn: "220101002" },
-  { email: "mahasiswa3@revisit.test", nama: "Yusuf Maulana", role: "MAHASISWA", nimNidn: "220101003" },
-  { email: "mahasiswa4@revisit.test", nama: "Intan Permata", role: "MAHASISWA", nimNidn: "220101004" },
 ] as const;
 
 const draftV1 = [

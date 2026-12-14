@@ -5,7 +5,9 @@ import { prisma } from "@/lib/prisma";
 import { canAccessThesis, type SessionUser } from "./access";
 import { UserError } from "./errors";
 import { syncCards } from "./practice";
-import { countItemsByStatus, itemViewSelect, listClaimedItems, toItemView } from "./revision";
+import { diffWords } from "@/lib/matching/diff";
+import { plainText } from "@/lib/skripsi/format";
+import { countItemsByStatus, itemViewSelect, listClaimedItems, paragraphsAtVersion, toItemView } from "./revision";
 
 const latestVersion = {
   orderBy: { nomor: "desc" },
@@ -101,6 +103,7 @@ export async function getVersionForViewer(user: SessionUser, thesisId: string, n
           id: true,
           bab: true,
           teks: true,
+          hash: true,
           revisionItems: { orderBy: { id: "asc" }, select: itemViewSelect },
         },
       },
@@ -118,16 +121,34 @@ export async function getVersionForViewer(user: SessionUser, thesisId: string, n
         })
       : [];
 
+  // Perubahan paragraf sejak dikomentari, supaya dosen dan mahasiswa langsung melihat apakah sudah dikerjakan.
+  const targets = version.paragraphs.flatMap((paragraph) =>
+    paragraph.revisionItems
+      .map(toItemView)
+      .filter(({ dasarNomor }) => dasarNomor < version.nomor)
+      .map(({ id, dasarNomor }) => ({ key: id, paragraphId: paragraph.id, nomor: dasarNomor })),
+  );
+  const baselines = await paragraphsAtVersion(targets);
+
   return {
     thesis,
     version: {
       ...version,
-      paragraphs: version.paragraphs.map(({ revisionItems, ...paragraph }) => ({
+      paragraphs: version.paragraphs.map(({ revisionItems, hash, ...paragraph }) => ({
         ...paragraph,
-        items: revisionItems.map(toItemView),
+        items: revisionItems.map((raw) => {
+          const item = toItemView(raw);
+          const baseline = baselines.get(item.id);
+          if (!baseline) return { ...item, sejak: null };
+          // Hanya format huruf yang berubah jika kata-katanya sama persis.
+          const parts = baseline.teks === paragraph.teks ? null : diffWords(plainText(baseline.teks), plainText(paragraph.teks));
+          const berubah = !parts ? "tidak" : baseline.hash === hash && parts.every(({ type }) => type === "same") ? "format" : "teks";
+          const sejak = { nomor: item.dasarNomor, berubah: berubah as "tidak" | "format" | "teks", parts };
+          return { ...item, sejak };
+        }),
       })),
     },
-    orphanItems: orphanItems.map(toItemView),
+    orphanItems: orphanItems.map((raw) => ({ ...toItemView(raw), sejak: null })),
   };
 }
 
@@ -175,7 +196,7 @@ export async function getVersionChanges(user: SessionUser, thesisId: string, nom
 export async function getEditorData(user: SessionUser, thesisId: string) {
   const thesis = await prisma.thesis.findUnique({
     where: { id: thesisId },
-    select: { id: true, judul: true, mahasiswaId: true },
+    select: { id: true, judul: true, mahasiswaId: true, mahasiswa: { select: { nama: true, nimNidn: true } } },
   });
   if (!thesis || user.role !== "MAHASISWA" || thesis.mahasiswaId !== user.id) return null;
 
@@ -190,17 +211,21 @@ export async function getEditorData(user: SessionUser, thesisId: string) {
           id: true,
           bab: true,
           teks: true,
-          revisionItems: { where: { status: { not: "DITERIMA" } }, orderBy: { id: "asc" }, select: itemViewSelect },
+          revisionItems: { orderBy: { id: "asc" }, select: itemViewSelect },
         },
       },
     },
   });
+  // Nomor dihitung bersama komentar yang sudah diterima, supaya sama dengan nomor di halaman versi.
+  let nomor = 0;
   return {
     thesis,
     baseNomor: latest?.nomor ?? 0,
     paragraphs: (latest?.paragraphs ?? []).map(({ revisionItems, ...paragraph }) => ({
       ...paragraph,
-      items: revisionItems.map(toItemView),
+      items: revisionItems
+        .map((raw) => ({ ...toItemView(raw), nomor: ++nomor }))
+        .filter(({ status }) => status !== "DITERIMA"),
     })),
   };
 }

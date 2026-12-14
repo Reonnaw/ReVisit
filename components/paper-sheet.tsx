@@ -1,24 +1,44 @@
 import { MessageSquare } from "lucide-react";
 import type { ReactNode } from "react";
-import { isSubheading } from "@/lib/editor/blocks";
 import { babHeading } from "@/lib/labels";
+import type { Kind } from "@/lib/skripsi/format";
 
 /**
- * Selembar A4 untuk satu bab, karena setiap bab skripsi dimulai di halaman baru.
- * Margin 4-3-3-3 cm baru dipakai saat layar cukup lebar untuk selembar A4.
+ * Selembar A4 untuk satu bab atau satu bagian (ABSTRAK, DAFTAR PUSTAKA), karena
+ * masing-masing dimulai di halaman baru. Margin 4-4-3-3 cm baru dipakai saat layar
+ * cukup lebar untuk selembar A4; ukurannya sama dengan file Word hasil unduhan.
  */
-export function PaperSheet({ bab, children }: { bab: number; children: ReactNode }) {
+export function PaperSheet({ bab, title, children }: { bab: number; title?: ReactNode; children: ReactNode }) {
   return (
     <section className="mx-auto mb-8 w-full max-w-[21cm] border bg-card px-5 py-8 font-skripsi text-[12pt] leading-[1.725] shadow-sm sm:px-12 sm:py-12 lg:min-h-[29.7cm] lg:pt-[4cm] lg:pr-[3cm] lg:pb-[3cm] lg:pl-[4cm]">
-      <h2 className="mb-[1.725em] text-center font-bold">{babHeading(bab)}</h2>
+      {(bab > 0 || title) && (
+        <header className="mb-[4.5em] text-center font-bold">
+          {bab > 0 && <h2>{babHeading(bab)}</h2>}
+          {title}
+        </header>
+      )}
       {children}
     </section>
   );
 }
 
-/** Format paragraf naskah: subjudul tebal tanpa inden, isi rata kanan-kiri dengan inden baris pertama. */
-export function paragraphClass(teks: string) {
-  return isSubheading(teks) ? "mt-[0.86em] font-bold" : "text-justify indent-[1.27cm]";
+// Sama dengan gaya paragraf di lib/docx/export.ts.
+const KIND_CLASS: Record<Kind, string> = {
+  paragraf: "text-justify indent-[1.27cm]",
+  subjudul: "mt-[1em] font-bold",
+  daftar: "text-justify pl-[1.27cm] -indent-[0.63cm]",
+  pustaka: "mb-[1em] pl-[1.27cm] -indent-[1.27cm] leading-[1.15]",
+  judulBab: "text-center font-bold",
+  judulBagian: "text-center font-bold",
+  sisipan: "text-center italic text-muted-foreground",
+  sumber: "-mt-[0.5em] mb-[1em] text-[11pt] leading-[1.15]",
+  tabel: "",
+  gambar: "",
+  persamaan: "",
+};
+
+export function paragraphClass(kind: Kind) {
+  return KIND_CLASS[kind];
 }
 
 /** Jumlah komentar di margin kanan halaman; daftarnya ada di panel samping. */

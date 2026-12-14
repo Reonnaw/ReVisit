@@ -6,7 +6,10 @@ import { Suspense } from "react";
 import { StatusBadge } from "@/components/status-badge";
 import { requireUser } from "@/lib/auth/guard";
 import { babLabel, formatWaktu, REVISION_ACTION_LABEL } from "@/lib/labels";
-import { highlightSegments } from "@/lib/revision/highlight";
+import { Formatted } from "@/components/inline-text";
+import { ObjekView } from "@/components/skripsi-objek";
+import { commentPieces } from "@/lib/revision/highlight";
+import { parseObjek } from "@/lib/skripsi/format";
 import { getItemHistory } from "@/lib/services/revision";
 
 export const metadata: Metadata = { title: "Riwayat item revisi" };
@@ -27,6 +30,7 @@ async function ItemHistory({ params }: Props) {
   const item = await getItemHistory(user, thesisId, itemId);
   if (!item) notFound();
   const { paragraph } = item;
+  const objek = parseObjek(paragraph.teks);
 
   return (
     <>
@@ -54,17 +58,23 @@ async function ItemHistory({ params }: Props) {
         <h2 id="paragraf-heading" className="font-draft text-xl font-semibold">
           {item.orphan ? `Paragraf terakhir sebelum dihapus (versi ${paragraph.version.nomor})` : "Paragraf sekarang"}
         </h2>
-        <p className="mt-3 max-w-[70ch] font-draft text-lg leading-relaxed">
-          {highlightSegments(paragraph.teks, [item.kutipan]).map((segment, i) =>
-            segment.marked ? (
-              <mark key={i} className="rounded-sm bg-selected text-foreground underline decoration-brand decoration-2 underline-offset-4">
-                {segment.text}
-              </mark>
-            ) : (
-              segment.text
-            ),
-          )}
-        </p>
+        {objek ? (
+          <div className="mt-3 max-w-[70ch] font-draft text-lg">
+            <ObjekView objek={objek} label={null} thesisId={thesisId} />
+          </div>
+        ) : (
+          <p className="mt-3 max-w-[70ch] font-draft text-lg leading-relaxed">
+            {commentPieces(paragraph.teks, [item]).map((piece, i) =>
+              piece.ids.length > 0 ? (
+                <mark key={i} className="rounded-sm bg-selected text-foreground underline decoration-brand decoration-2 underline-offset-4">
+                  <Formatted text={piece.text} marks={piece.marks} />
+                </mark>
+              ) : (
+                <Formatted key={i} text={piece.text} marks={piece.marks} />
+              ),
+            )}
+          </p>
+        )}
       </section>
 
       <section aria-labelledby="riwayat-heading" className="mt-10">

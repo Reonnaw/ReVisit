@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import type { RevisionAction, RevisionStatus } from "@/lib/generated/prisma/enums";
 import { canClaim, CLAIMABLE_STATUSES } from "@/lib/revision/status";
+import { plainText } from "@/lib/skripsi/format";
 import { canAccessThesis, type SessionUser } from "./access";
 import { UserError } from "./errors";
 
@@ -28,7 +29,7 @@ export async function createRevisionItem(
   if (newerVersions > 0) {
     throw new UserError("Komentar hanya bisa diberikan pada versi terbaru.");
   }
-  if (!paragraph.teks.includes(input.kutipan)) {
+  if (!plainText(paragraph.teks).replace(/\s+/g, " ").includes(input.kutipan)) {
     throw new UserError("Kutipan tidak ditemukan di paragraf ini. Blok ulang teksnya.");
   }
 
@@ -178,10 +179,11 @@ export const itemViewSelect = {
   kutipan: true,
   komentar: true,
   status: true,
+  versiDibuat: true,
   events: {
     where: { aksi: { in: ["DIKLAIM", "DITOLAK"] } },
     orderBy: { createdAt: "desc" },
-    select: { aksi: true, catatan: true },
+    select: { aksi: true, catatan: true, version: { select: { nomor: true } } },
   },
 } satisfies Prisma.RevisionItemSelect;
 
@@ -193,13 +195,16 @@ export function toItemView({
   kutipan: string;
   komentar: string;
   status: RevisionStatus;
-  events: { aksi: RevisionAction; catatan: string | null }[];
+  versiDibuat: number;
+  events: { aksi: RevisionAction; catatan: string | null; version: { nomor: number } }[];
 }) {
+  const ditolak = events.find((event) => event.aksi === "DITOLAK");
   return {
     ...item,
     catatanKlaim: events.find((event) => event.aksi === "DIKLAIM")?.catatan ?? null,
-    catatanDosen:
-      item.status === "DITOLAK" ? (events.find((event) => event.aksi === "DITOLAK")?.catatan ?? null) : null,
+    catatanDosen: item.status === "DITOLAK" ? (ditolak?.catatan ?? null) : null,
+    /** Versi tempat perbaikan mulai dihitung: saat komentar dibuat, atau saat terakhir dikembalikan. */
+    dasarNomor: ditolak?.version.nomor ?? item.versiDibuat,
   };
 }
 
@@ -241,11 +246,11 @@ export async function listClaimedItems(thesisId: string) {
       komentar,
       orphan,
       bab: paragraph.bab,
-      teks: paragraph.teks,
+      teks: plainText(paragraph.teks),
       catatanKlaim: events.find(({ aksi }) => aksi === "DIKLAIM")?.catatan ?? null,
       baselineNomor: targets[i].nomor,
-      baselineTeks: baseline?.teks ?? null,
-      unchanged: !orphan && baseline?.hash === paragraph.hash,
+      baselineTeks: baseline ? plainText(baseline.teks) : null,
+      unchanged: !orphan && baseline?.teks === paragraph.teks,
     };
   });
 }
@@ -254,7 +259,7 @@ export async function listClaimedItems(thesisId: string) {
  * Menelusuri pasangan paragraf ke belakang sampai versi `nomor`. Satu query per
  * langkah versi, bukan per item. Null jika rantainya putus (paragraf baru).
  */
-async function paragraphsAtVersion(targets: { key: string; paragraphId: string; nomor: number }[]) {
+export async function paragraphsAtVersion(targets: { key: string; paragraphId: string; nomor: number }[]) {
   const found = new Map<string, { teks: string; hash: string } | null>();
   let pending = targets.map((target) => ({ ...target, current: target.paragraphId }));
   while (pending.length > 0) {

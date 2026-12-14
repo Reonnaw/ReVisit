@@ -33,6 +33,9 @@ export const supabaseStorage: DraftStorage = {
     const blob = unwrap(await getBucket().download(key));
     return new Uint8Array(await blob.arrayBuffer());
   },
+  async upload(key, bytes, contentType) {
+    unwrap(await getBucket().upload(key, bytes, { contentType, upsert: true }));
+  },
   async move(from, to) {
     unwrap(await getBucket().move(from, to));
   },

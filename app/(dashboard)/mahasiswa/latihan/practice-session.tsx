@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { CardSource, PracticeResult } from "@/lib/generated/prisma/enums";
 import { babLabel, CARD_SOURCE_LABEL } from "@/lib/labels";
 import { BLANK } from "@/lib/practice/cloze";
+import { plainText } from "@/lib/skripsi/format";
 import { beginPractice, recordAnswer } from "./actions";
 
 type Card = {
@@ -173,7 +174,7 @@ export function PracticeSession({ due }: { due: number }) {
           {card.sumber === "ISIAN" ? (
             <>
               <p className="mt-1 text-xl font-semibold">{card.belakang}</p>
-              {card.paragraph && <p className="mt-3 font-draft text-lg leading-relaxed">{card.paragraph.teks}</p>}
+              {card.paragraph && <p className="mt-3 font-draft text-lg leading-relaxed">{plainText(card.paragraph.teks)}</p>}
             </>
           ) : (
             <p className="mt-1 font-draft text-lg leading-relaxed">{card.belakang}</p>

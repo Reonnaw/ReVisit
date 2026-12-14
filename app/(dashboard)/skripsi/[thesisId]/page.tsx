@@ -107,6 +107,8 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
           <h2 className="font-draft text-xl font-semibold">Kirim draf baru</h2>
           <p className="mt-1 mb-4 text-muted-foreground">
             Tulis langsung di browser mulai dari versi terakhir, atau impor file Word. Keduanya menjadi versi baru.
+            Naskah dari editor diunduh sebagai file Word berformat skripsi: A4, margin 4-4-3-3 cm, Times New
+            Roman 12, spasi 1,5, lengkap dengan halaman judul dan daftar isi.
           </p>
           <Link href={`/skripsi/${thesis.id}/editor`} className={buttonVariants({ className: "mb-6" })}>
             <PenLine aria-hidden />
@@ -165,7 +167,7 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
                     className="inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                   >
                     <Download aria-hidden className="size-4" />
-                    Unduh .docx
+                    {version.sumber === "EDITOR" ? "Unduh Word" : "Unduh file asli"}
                   </a>
                 </div>
               </li>

@@ -1,3 +1,4 @@
+import { plainText } from "../skripsi/format";
 import { type DiffPart, diffWords } from "./diff";
 
 export type ChangeRow =
@@ -8,7 +9,8 @@ type OldParagraph = { id: string; bab: number; teks: string };
 type NewParagraph = { bab: number; teks: string; fromId: string | null };
 
 /**
- * Menyusun daftar perubahan dari versi lama ke versi baru. Paragraf yang dihapus
+ * Menyusun daftar perubahan dari versi lama ke versi baru, dibandingkan sebagai teks
+ * polos: memiringkan istilah saja tidak dihitung perubahan. Paragraf yang dihapus
  * diletakkan sesudah paragraf baru yang memasangkan paragraf lama sebelumnya.
  */
 export function buildChangeRows(oldParas: OldParagraph[], newParas: NewParagraph[]): ChangeRow[] {
@@ -26,15 +28,17 @@ export function buildChangeRows(oldParas: OldParagraph[], newParas: NewParagraph
       anchor = matched;
       continue;
     }
-    deletedAfter.set(anchor, [...(deletedAfter.get(anchor) ?? []), { kind: "deleted", bab, teks }]);
+    deletedAfter.set(anchor, [...(deletedAfter.get(anchor) ?? []), { kind: "deleted", bab, teks: plainText(teks) }]);
   }
 
   const rows: ChangeRow[] = [...(deletedAfter.get(-1) ?? [])];
   newParas.forEach(({ bab, teks, fromId }, i) => {
     const old = fromId ? oldById.get(fromId) : undefined;
-    if (!old) rows.push({ kind: "new", bab, teks });
-    else if (old.teks === teks) rows.push({ kind: "same", bab, teks });
-    else rows.push({ kind: "modified", bab, parts: diffWords(old.teks, teks) });
+    const plain = plainText(teks);
+    const oldPlain = old && plainText(old.teks);
+    if (oldPlain === undefined) rows.push({ kind: "new", bab, teks: plain });
+    else if (oldPlain === plain) rows.push({ kind: "same", bab, teks: plain });
+    else rows.push({ kind: "modified", bab, parts: diffWords(oldPlain, plain) });
     rows.push(...(deletedAfter.get(i) ?? []));
   });
   return rows;

@@ -5,8 +5,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { cn } from "cn";
 import { requireUser } from "@/lib/auth/guard";
-import { formatWaktu, groupByBab, VERSION_SOURCE_LABEL } from "@/lib/labels";
+import { formatWaktu, VERSION_SOURCE_LABEL } from "@/lib/labels";
 import { getVersionForViewer } from "@/lib/services/thesis";
+import { toSheets } from "@/lib/skripsi/format";
 import { DraftArticle } from "./draft-article";
 
 export const metadata: Metadata = { title: "Penampil draf" };
@@ -88,7 +89,7 @@ async function Viewer({ params }: Props) {
           )}
           <a href={`/api/skripsi/${thesis.id}/versi/${version.nomor}/unduh`} className={linkClass}>
             <Download aria-hidden className="size-4" />
-            Unduh .docx
+            {version.sumber === "EDITOR" ? "Unduh Word (format skripsi)" : "Unduh file asli"}
           </a>
         </div>
         {!isLatest && user.id === thesis.dosenId && (
@@ -100,14 +101,13 @@ async function Viewer({ params }: Props) {
 
       {canComment && (
         <p className="mt-6 text-sm text-muted-foreground">
-          Blok teks pada satu paragraf untuk menulis komentar revisi.
+          Blok teks pada satu paragraf untuk menulis komentar revisi. Setiap komentar diberi nomor dan warna status
+          yang sama di naskah dan di panel samping.
         </p>
       )}
       <DraftArticle
-        groups={groupByBab(version.paragraphs).map(({ bab, items }) => ({
-          bab,
-          paragraphs: items,
-        }))}
+        thesisId={thesis.id}
+        sheets={toSheets(version.paragraphs)}
         orphanItems={orphanItems}
         canComment={canComment}
         canClaimItems={user.id === thesis.mahasiswaId}

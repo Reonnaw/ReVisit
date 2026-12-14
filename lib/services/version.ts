@@ -7,10 +7,12 @@ import { Prisma } from "@/lib/generated/prisma/client";
 import type { VersionSource } from "@/lib/generated/prisma/enums";
 import { matchParagraphs } from "@/lib/matching/match";
 import { hashText, normalizeText } from "@/lib/matching/normalize";
+import { plainText } from "@/lib/skripsi/format";
 import { prisma } from "@/lib/prisma";
 import { draftFileKey, storage } from "@/lib/storage";
 import { canAccessThesis, type SessionUser } from "./access";
 import { UserError } from "./errors";
+import { loadGambar, saveGambar } from "./gambar";
 
 export const uploadKeyPattern = /^uploads\/[\w-]+\/[0-9a-f-]{36}\.docx$/;
 
@@ -47,12 +49,12 @@ function rejectReason(bytes: Uint8Array): string | null {
   }
 }
 
-async function readUploadedDocx(uploadKey: string) {
+async function readUploadedDocx(thesisId: string, uploadKey: string) {
   const bytes = await storage.download(uploadKey);
   const reason = rejectReason(bytes);
   if (reason) throw new UserError(reason);
   try {
-    return await parseDocx(bytes);
+    return await parseDocx(bytes, { onImage: (image) => saveGambar(thesisId, image) });
   } catch (error) {
     if (error instanceof DocxError) throw new UserError(error.message);
     throw error;
@@ -71,7 +73,7 @@ export async function importDocxVersion(
 
   let paragraphs;
   try {
-    paragraphs = await readUploadedDocx(uploadKey);
+    paragraphs = await readUploadedDocx(thesisId, uploadKey);
   } catch (error) {
     await storage.remove(uploadKey).catch(() => {});
     throw error;
@@ -156,7 +158,7 @@ async function insertVersion(
     select: {
       id: true,
       nomor: true,
-      paragraphs: { orderBy: { urutan: "asc" }, select: { id: true, bab: true, hash: true, teksNormal: true } },
+      paragraphs: { orderBy: { urutan: "asc" }, select: { id: true, bab: true, teks: true, hash: true, teksNormal: true } },
     },
   });
   if (input.baseNomor !== undefined && (last?.nomor ?? 0) !== input.baseNomor) {
@@ -167,7 +169,7 @@ async function insertVersion(
 
   const oldParas = last?.paragraphs ?? [];
   const prepared = input.paragraphs.map(({ bab, teks }) => {
-    const teksNormal = normalizeText(teks);
+    const teksNormal = normalizeText(plainText(teks));
     return { bab, teks, teksNormal, hash: hashText(teksNormal) };
   });
   const oldIndex = new Map(oldParas.map(({ id }, i) => [id, i]));
@@ -180,7 +182,8 @@ async function insertVersion(
   const unchanged =
     input.sumber === "EDITOR" &&
     prepared.length === oldParas.length &&
-    prepared.every((p, i) => matches[i] === i && p.hash === oldParas[i].hash && p.bab === oldParas[i].bab);
+    // Teks dibandingkan utuh, supaya perbaikan tanda baca atau huruf miring saja tetap bisa disimpan.
+    prepared.every((p, i) => matches[i] === i && p.teks === oldParas[i].teks && p.bab === oldParas[i].bab);
   if (unchanged) throw new UserError(`Belum ada perubahan dibanding versi ${last?.nomor}.`);
 
   const nomor = (last?.nomor ?? 0) + 1;
@@ -234,7 +237,11 @@ export async function getVersionDownload(
 ): Promise<{ url: string } | { bytes: Uint8Array } | null> {
   const version = await prisma.version.findUnique({
     where: { thesisId_nomor: { thesisId, nomor } },
-    select: { id: true, fileKey: true, thesis: { select: { mahasiswaId: true, dosenId: true } } },
+    select: {
+      id: true,
+      fileKey: true,
+      thesis: { select: { judul: true, mahasiswaId: true, dosenId: true, mahasiswa: { select: { nama: true, nimNidn: true } } } },
+    },
   });
   if (!version || !canAccessThesis(user, version.thesis)) return null;
   if (version.fileKey) {
@@ -245,5 +252,8 @@ export async function getVersionDownload(
     orderBy: { urutan: "asc" },
     select: { bab: true, teks: true },
   });
-  return { bytes: await buildDraftDocx(paragraphs) };
+  const { judul, mahasiswa } = version.thesis;
+  return {
+    bytes: await buildDraftDocx(paragraphs, { judul, nama: mahasiswa.nama, nim: mahasiswa.nimNidn }, loadGambar(thesisId)),
+  };
 }

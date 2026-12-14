@@ -1,18 +1,17 @@
 import "server-only";
 import { generateExamQuestions, isAiEnabled } from "@/lib/ai/groq";
-import { PLACEHOLDER } from "@/lib/docx/placeholder";
 import type { CardSource, PracticeResult } from "@/lib/generated/prisma/enums";
 import { similarity } from "@/lib/matching/match";
 import { normalizeText } from "@/lib/matching/normalize";
 import { makeCloze } from "@/lib/practice/cloze";
 import { nextReview } from "@/lib/practice/leitner";
 import { prisma } from "@/lib/prisma";
+import { blockKinds, plainText } from "@/lib/skripsi/format";
 import type { SessionUser } from "./access";
 import { UserError } from "./errors";
 
 const MAX_CLOZE_PER_BAB = 5;
 const SESSION_SIZE = 20;
-const placeholders = new Set<string>(Object.values(PLACEHOLDER));
 
 type CardData = { sumber: CardSource; bab: number; depan: string; belakang: string; paragraphId: string | null };
 
@@ -22,7 +21,12 @@ async function latestParagraphs(thesisId: string) {
     orderBy: { nomor: "desc" },
     select: { paragraphs: { orderBy: { urutan: "asc" }, select: { id: true, bab: true, teks: true, teksNormal: true } } },
   });
-  return (latest?.paragraphs ?? []).filter(({ teks }) => !placeholders.has(teks));
+  const paragraphs = latest?.paragraphs ?? [];
+  // Hanya kalimat isi yang jadi bahan latihan, bukan judul, tabel, gambar, atau rumus.
+  const kinds = blockKinds(paragraphs);
+  return paragraphs
+    .filter((_, i) => ["paragraf", "subjudul", "daftar", "pustaka"].includes(kinds[i]))
+    .map((paragraph) => ({ ...paragraph, teks: plainText(paragraph.teks) }));
 }
 
 /**
@@ -52,7 +56,7 @@ export async function syncCards(thesisId: string) {
     sumber: "REVISI",
     bab: paragraph.bab,
     depan: `Pembimbing pernah meminta: “${komentar}” Apa yang Anda perbaiki, dan mengapa?`,
-    belakang: orphan ? `Paragraf yang dikomentari sudah dihapus. Kutipan awal: “${kutipan}”` : paragraph.teks,
+    belakang: orphan ? `Paragraf yang dikomentari sudah dihapus. Kutipan awal: “${kutipan}”` : plainText(paragraph.teks),
     paragraphId: orphan ? null : paragraph.id,
   }));
 
