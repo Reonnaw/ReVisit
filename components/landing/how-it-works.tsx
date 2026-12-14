@@ -1,71 +1,73 @@
-import { ArrowRight } from "lucide-react";
-import { StatusBadge } from "@/components/status-badge";
 import type { RevisionStatus } from "@/lib/generated/prisma/enums";
+import { REVISION_STATUS_LABEL } from "@/lib/labels";
+import { REVISION_DOT } from "@/components/status-badge";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
 
 const steps = [
   {
+    actor: "Mahasiswa",
     title: "Kirim draf",
     text: "Unggah file Word (.docx, maks. 10 MB) atau tulis langsung di editor berformat halaman A4. Setiap simpanan menjadi versi baru.",
   },
   {
+    actor: "ReVisit",
     title: "Paragraf dipasangkan",
-    text: "ReVisit mencocokkan tiap paragraf dengan versi sebelumnya di bab yang sama berdasarkan kemiripan kata, lalu menandai kata yang dihapus dan ditambahkan.",
+    text: "Tiap paragraf dicocokkan dengan versi sebelumnya di bab yang sama berdasarkan kemiripan kata, lalu kata yang dihapus dan ditambahkan ditandai.",
   },
   {
-    title: "Dosen meninjau",
-    text: "Dosen hanya membuka paragraf yang berubah, menulis catatan revisi di paragrafnya, lalu menerima atau mengembalikan klaim mahasiswa.",
+    actor: "Dosen",
+    title: "Tinjau dan beri catatan",
+    text: "Dosen hanya membuka paragraf yang berubah, menulis catatan di paragrafnya, lalu menerima atau mengembalikan klaim mahasiswa.",
   },
   {
+    actor: "Setelah ACC",
     title: "Siap sempro",
-    text: "Setelah ACC, isi skripsi, catatan revisi, dan bank pertanyaan dosen menjadi kartu latihan tanya jawab yang diulang berkala.",
+    text: "Isi skripsi, catatan revisi, dan bank pertanyaan dosen menjadi kartu latihan tanya jawab yang diulang berkala.",
   },
 ];
 
-const flow: { status: RevisionStatus; text: string }[] = [
-  { status: "TERBUKA", text: "Dosen menulis catatan" },
-  { status: "DIKLAIM", text: "Mahasiswa mengklaim selesai" },
-  { status: "DITERIMA", text: "Dosen menerima perbaikan" },
-];
+/** Nama status di dalam kalimat; StatusBadge memakai flex sehingga tidak sejajar dengan baris teks. */
+function Status({ status }: { status: RevisionStatus }) {
+  return (
+    <span className="font-semibold whitespace-nowrap">
+      <span aria-hidden className={`mr-1.5 inline-block size-2.5 rounded-full align-middle ${REVISION_DOT[status]}`} />
+      {REVISION_STATUS_LABEL[status]}
+    </span>
+  );
+}
 
 export function HowItWorks() {
   return (
     <section id="cara-kerja" aria-labelledby="cara-kerja-judul" className="border-t py-16 sm:py-24">
-      <SectionHeading id="cara-kerja-judul" title="Dari draf pertama sampai siap sempro.">
-        Empat langkah yang sama di setiap putaran revisi.
-      </SectionHeading>
+      <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <SectionHeading id="cara-kerja-judul" title="Dari draf pertama sampai siap sempro.">
+            Langkah yang sama berulang di setiap putaran revisi, sampai dosen memberi ACC.
+          </SectionHeading>
+        </div>
 
-      <ol className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-        {steps.map(({ title, text }, i) => (
-          <li key={title}>
-            <Reveal delay={i * 150} className="relative h-full border-t-2 border-primary pt-5">
-              <span className="font-draft text-4xl font-semibold text-primary/30" aria-hidden>
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="mt-2 text-lg font-semibold">{title}</h3>
-              <p className="mt-2 text-muted-foreground">{text}</p>
-            </Reveal>
-          </li>
-        ))}
-      </ol>
-
-      <Reveal className="mt-14 rounded-xl border bg-card p-6 sm:p-8">
-        <h3 className="font-semibold">Perjalanan satu catatan revisi</h3>
-        <ol className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center">
-          {flow.map(({ status, text }, i) => (
-            <li key={status} className="flex items-center gap-4">
-              {i > 0 && <ArrowRight aria-hidden className="hidden size-5 shrink-0 text-muted-foreground sm:block" />}
-              <Reveal delay={300 + i * 300}>
-                <StatusBadge status={status} />
-                <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+        <ol className="relative border-l border-border pl-8">
+          {steps.map(({ actor, title, text }, i) => (
+            <li key={title} className="relative pb-10 last:pb-0">
+              <span aria-hidden className="absolute top-1.5 -left-[2.4rem] size-3 rounded-full border-2 border-background bg-primary ring-1 ring-primary" />
+              <Reveal delay={i * 120}>
+                <p className="text-sm font-semibold text-primary">{actor}</p>
+                <h3 className="mt-1 font-draft text-xl font-semibold sm:text-2xl">{title}</h3>
+                <p className="mt-2 max-w-prose text-muted-foreground">{text}</p>
               </Reveal>
             </li>
           ))}
         </ol>
-        <p className="mt-5 border-t pt-4 text-sm text-muted-foreground">
-          Jika perbaikannya belum cukup, dosen memilih <StatusBadge status="DITOLAK" className="align-middle text-foreground" /> dan
-          catatan kembali ke mahasiswa. Klaim pada paragraf yang tidak berubah sama sekali diberi tanda peringatan.
+      </div>
+
+      <Reveal className="mt-16 max-w-3xl text-lg leading-loose">
+        <p>
+          Satu catatan revisi berjalan dari <Status status="TERBUKA" /> ke{" "}
+          <Status status="DIKLAIM" /> lalu{" "}
+          <Status status="DITERIMA" />. Jika perbaikannya kurang, dosen
+          memilih <Status status="DITOLAK" /> dan catatan kembali ke
+          mahasiswa.
         </p>
       </Reveal>
     </section>
