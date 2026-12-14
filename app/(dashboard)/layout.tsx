@@ -1,9 +1,18 @@
+import { BookOpen, House } from "lucide-react";
+import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
 import { LogoutButton } from "@/components/logout-button";
 import { MainNav } from "@/components/main-nav";
 import { requireUser } from "@/lib/auth/guard";
 import { ROLE_HOME, ROLE_LABEL } from "@/lib/auth/roles";
+import { buttonVariants } from "@/components/ui/button";
+
+// Jalan kembali ke halaman publik: beranda dan panduan bagian peran pengguna.
+const PUBLIC_LINKS = [
+  { label: "Beranda", href: () => "/", Icon: House },
+  { label: "Panduan", href: (role: string) => `/panduan#${role.toLowerCase()}`, Icon: BookOpen },
+];
 
 // Sesi dibaca saat request, jadi harus di dalam Suspense (aturan cacheComponents).
 export default function DashboardLayout({ children }: { children: ReactNode }) {
@@ -22,7 +31,21 @@ async function Shell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur supports-backdrop-filter:bg-background/70">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 pt-3 sm:px-6">
           <Brand href={ROLE_HOME[user.role]} />
-          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-3">
+            <nav aria-label="Halaman publik" className="flex items-center">
+              {PUBLIC_LINKS.map(({ label, href, Icon }) => (
+                <Link
+                  key={label}
+                  href={href(user.role)}
+                  title={label}
+                  className={buttonVariants({ variant: "ghost", className: "px-3 text-muted-foreground" })}
+                >
+                  <Icon aria-hidden />
+                  <span className="sr-only md:not-sr-only">{label}</span>
+                </Link>
+              ))}
+            </nav>
+            <span aria-hidden className="hidden h-6 border-l sm:block" />
             <div className="min-w-0 text-right text-sm leading-tight">
               <p className="truncate font-draft text-base font-semibold">{user.name}</p>
               <p className="text-muted-foreground">{ROLE_LABEL[user.role]}</p>

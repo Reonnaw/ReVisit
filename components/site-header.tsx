@@ -1,6 +1,9 @@
+import { io } from "next/cache";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
+import { auth } from "@/lib/auth";
 
 const links = [
   { href: "/#cara-kerja", label: "Cara kerja" },
@@ -26,12 +29,28 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <Button asChild className="ml-auto">
-          <Link href="/beranda" prefetch={false}>
-            Masuk
-          </Link>
-        </Button>
+        <Suspense fallback={<AccountButton label="Masuk" />}>
+          <AccountLink />
+        </Suspense>
       </div>
     </header>
   );
+}
+
+function AccountButton({ label }: { label: string }) {
+  return (
+    <Button asChild className="ml-auto">
+      {/* /beranda mengarahkan ke dashboard peran, atau ke halaman masuk bila belum login. */}
+      <Link href="/beranda" prefetch={false}>
+        {label}
+      </Link>
+    </Button>
+  );
+}
+
+/** Pengguna yang sudah masuk dan membuka beranda atau panduan diberi jalan kembali ke dashboard. */
+async function AccountLink() {
+  await io();
+  const session = await auth();
+  return <AccountButton label={session ? "Ke dashboard" : "Masuk"} />;
 }
