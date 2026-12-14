@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
 import { LogoutButton } from "@/components/logout-button";
 import { MainNav } from "@/components/main-nav";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { requireUser } from "@/lib/auth/guard";
 import { ROLE_HOME, ROLE_LABEL } from "@/lib/auth/roles";
 import { buttonVariants } from "@/components/ui/button";
@@ -44,6 +45,7 @@ async function Shell({ children }: { children: ReactNode }) {
                   <span className="sr-only md:not-sr-only">{label}</span>
                 </Link>
               ))}
+              <ThemeToggle />
             </nav>
             <span aria-hidden className="hidden h-6 border-l sm:block" />
             <div className="min-w-0 text-right text-sm leading-tight">

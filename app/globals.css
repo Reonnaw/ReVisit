@@ -50,10 +50,11 @@
 
   --shadow-sm: 0 1px 2px rgb(68 52 20 / 0.06), 0 2px 6px -2px rgb(68 52 20 / 0.08);
 
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
+  /* Sudut tipis seperti lembar kertas; lingkaran (rounded-full) hanya untuk titik status dan nomor. */
+  --radius-sm: 0.125rem;
+  --radius-md: 0.1875rem;
   --radius-lg: var(--radius);
-  --radius-xl: 0.75rem;
+  --radius-xl: var(--radius);
 }
 
 :root {
@@ -77,7 +78,7 @@
   --border: #e2d9c8;
   --input: #e2d9c8;
   --ring: #14b8a6;
-  --radius: 0.5rem;
+  --radius: 0.25rem;
 
   --brand: #14b8a6;
   --selected: #f0fdfa;
@@ -97,6 +98,48 @@
 
   /* Tinta merah pulpen dosen: coretan, catatan margin, dan stempel. */
   --ink-red: #b42318;
+}
+
+/* Mode gelap: kertas di meja malam hari. Teks di atas warna primer memakai teks gelap agar kontrasnya lolos AA. */
+.dark {
+  color-scheme: dark;
+  --background: #171412;
+  --foreground: #ede6d9;
+  --card: #201c18;
+  --card-foreground: #ede6d9;
+  --popover: #201c18;
+  --popover-foreground: #ede6d9;
+  --primary: #2dd4bf;
+  --primary-hover: #5eead4;
+  --primary-foreground: #042f2e;
+  --secondary: #2b2621;
+  --secondary-foreground: #ede6d9;
+  --muted: #2b2621;
+  --muted-foreground: #b3aca3;
+  --accent: #12302c;
+  --accent-foreground: #99f6e4;
+  --destructive: #fb7185;
+  --border: #3a332c;
+  --input: #4a4238;
+  --ring: #2dd4bf;
+
+  --brand: #2dd4bf;
+  --selected: #12302c;
+  --selected-border: #115e59;
+
+  --status-terbuka: #f59e0b;
+  --status-diklaim: #38bdf8;
+  --status-diterima: #4ade80;
+  --status-ditolak: #fb7185;
+  --warning: #f59e0b;
+  --warning-background: #2e2410;
+
+  --diff-added: #12301f;
+  --diff-added-foreground: #86efac;
+  --diff-removed: #3b1219;
+  --diff-removed-foreground: #fda4af;
+
+  --ink-red: #f87171;
 }
 
 /* Seluruh situs bernuansa kertas skripsi; sorotan teks seperti stabilo. */

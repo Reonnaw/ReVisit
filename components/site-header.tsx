@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Brand } from "@/components/brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
 
@@ -29,9 +30,12 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <Suspense fallback={<AccountButton label="Masuk" />}>
-          <AccountLink />
-        </Suspense>
+        <div className="ml-auto flex items-center gap-1">
+          <ThemeToggle />
+          <Suspense fallback={<AccountButton label="Masuk" />}>
+            <AccountLink />
+          </Suspense>
+        </div>
       </div>
     </header>
   );
@@ -39,7 +43,7 @@ export function SiteHeader() {
 
 function AccountButton({ label }: { label: string }) {
   return (
-    <Button asChild className="ml-auto">
+    <Button asChild>
       {/* /beranda mengarahkan ke dashboard peran, atau ke halaman masuk bila belum login. */}
       <Link href="/beranda" prefetch={false}>
         {label}

@@ -27,13 +27,21 @@ export const metadata: Metadata = {
     "Web bimbingan skripsi. Dosen cukup meninjau bagian yang berubah di setiap revisi.",
 };
 
+// Pilihan tersimpan menang; tanpa pilihan, ikuti pengaturan perangkat.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
       className={`${jakarta.variable} ${sourceSerif.variable} ${tinos.variable} h-full antialiased`}
     >
+      <head>
+        {/* Dipasang sebelum halaman tergambar supaya tidak berkedip terang saat mode gelap. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
