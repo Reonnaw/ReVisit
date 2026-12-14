@@ -2,8 +2,9 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
 export default function PublicLayout({ children }: LayoutProps<"/">) {
+  // overflow-x-clip: stempel hero muncul dengan zoom 150% dan sempat melebihi layar HP.
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col overflow-x-clip">
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-6">{children}</main>
       <SiteFooter />

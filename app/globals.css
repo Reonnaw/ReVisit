@@ -154,9 +154,20 @@
   .reveal:not([data-visible]) .ink-strike {
     background-size: 0% 2px;
   }
+  /* Garis tangan digambar setelah coretan selesai. */
+  .ink-swoosh path {
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.6, 0, 0.3, 1) 1.3s;
+  }
+  .reveal:not([data-visible]) .ink-swoosh path {
+    stroke-dashoffset: 1;
+  }
 }
 
 /* Coretan tinta merah yang ditarik saat bagiannya muncul; tanpa animasi langsung tercoret penuh. */
 .ink-strike {
   background: linear-gradient(var(--ink-red), var(--ink-red)) no-repeat 0 58% / 100% 2px;
+}
+.ink-swoosh path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
 }
