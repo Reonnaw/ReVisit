@@ -40,7 +40,7 @@ async function StudentSchedule() {
         {thesis.sessions.length === 0 ? (
           <p className="text-muted-foreground">Belum ada jadwal. Ajukan tanggal dan jam yang kamu bisa.</p>
         ) : (
-          <ul className="divide-y rounded-xl border bg-card shadow-sm">
+          <ul className="ruled divide-y">
             {thesis.sessions.map((session) => (
               <li key={session.id} className="grid gap-2 p-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">

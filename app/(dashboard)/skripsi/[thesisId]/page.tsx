@@ -127,7 +127,7 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
               : "Mahasiswa belum mengirim draf."}
           </p>
         ) : (
-          <ol className="divide-y rounded-xl border bg-card shadow-sm">
+          <ol className="ruled divide-y">
             {thesis.versions.map((version) => (
               <li
                 key={version.nomor}

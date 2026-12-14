@@ -29,7 +29,7 @@ async function ThesisAdmin() {
       {theses.length === 0 ? (
         <p className="text-muted-foreground">Belum ada skripsi terdaftar.</p>
       ) : (
-        <ul className="divide-y rounded-xl border bg-card shadow-sm">
+        <ul className="ruled divide-y">
           {theses.map(({ id, judul, status, mahasiswa, dosen }) => (
             <li key={id} className="grid gap-1 p-5">
               <Link href={`/skripsi/${id}`} className="font-semibold text-balance text-primary hover:underline">

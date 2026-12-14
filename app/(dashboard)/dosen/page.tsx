@@ -46,7 +46,7 @@ async function ThesisList() {
 
   return (
     <>
-      <dl className="mb-8 grid grid-cols-3 divide-x rounded-xl border bg-card shadow-sm">
+      <dl className="mb-8 ruled grid grid-cols-3 divide-x">
         {summary.map(({ label, value }) => (
           <div key={label} className="flex flex-col-reverse gap-1 p-4 sm:p-5">
             <dt className="text-sm text-muted-foreground">{label}</dt>
@@ -54,7 +54,7 @@ async function ThesisList() {
           </div>
         ))}
       </dl>
-      <ul className="divide-y rounded-xl border bg-card shadow-sm">
+      <ul className="ruled divide-y">
         {sorted.map(({ id, judul, status, mahasiswa, versions: [latest], _count }) => (
           <li key={id} className="grid gap-3 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8">
             <div>

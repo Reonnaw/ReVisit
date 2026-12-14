@@ -50,9 +50,9 @@
 
   --shadow-sm: 0 1px 2px rgb(68 52 20 / 0.06), 0 2px 6px -2px rgb(68 52 20 / 0.08);
 
-  /* Sudut tipis seperti lembar kertas; lingkaran (rounded-full) hanya untuk titik status dan nomor. */
-  --radius-sm: 0.125rem;
-  --radius-md: 0.1875rem;
+  /* Sudut nyaris siku seperti lembar kertas; lingkaran (rounded-full) hanya untuk titik status dan nomor. */
+  --radius-sm: 0.0625rem;
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
   --radius-xl: var(--radius);
 }
@@ -78,7 +78,8 @@
   --border: #e2d9c8;
   --input: #e2d9c8;
   --ring: #14b8a6;
-  --radius: 0.25rem;
+  --radius: 0.125rem;
+  --paper-shadow: 0 1px 2px rgb(68 52 20 / 0.06), 0 10px 24px -14px rgb(68 52 20 / 0.28);
 
   --brand: #14b8a6;
   --selected: #f0fdfa;
@@ -140,6 +141,19 @@
   --diff-removed-foreground: #fda4af;
 
   --ink-red: #f87171;
+  --paper-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 28px -14px rgb(0 0 0 / 0.7);
+}
+
+/* Lembar kertas: sudut siku dan bayangan tipis, pengganti kartu membulat. */
+@utility sheet {
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  box-shadow: var(--paper-shadow);
+}
+
+/* Daftar bergaya tabel skripsi (booktabs): garis tebal di atas dan bawah, tanpa kotak. Pasangkan dengan divide-y. */
+@utility ruled {
+  border-block: 2px solid color-mix(in oklab, var(--foreground) 80%, transparent);
 }
 
 /* Seluruh situs bernuansa kertas skripsi; sorotan teks seperti stabilo. */

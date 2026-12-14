@@ -37,6 +37,7 @@ import { MarginCommentCount, PaperSheet, paragraphClass } from "@/components/pap
 import { gambarUrl } from "@/components/skripsi-objek";
 import { CommentLeader } from "@/components/comment-leader";
 import { CommentPin, REVISION_TONE, StatusBadge } from "@/components/status-badge";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -549,6 +550,7 @@ function Editor({ thesisId, cover, baseNomor, paragraphs }: Props) {
             {baseNomor > 0 ? `Menyunting versi ${baseNomor}` : "Draf pertama"} · {autosaveText}
           </p>
         </div>
+        <ThemeToggle />
         <Button
           type="button"
           variant="outline"
@@ -994,7 +996,7 @@ const BlockRow = memo(function BlockRow({
       {items.length > 0 && (
         <ul className="mt-2 mb-3 grid gap-2 text-left indent-0 font-sans text-sm leading-normal font-normal xl:hidden">
           {items.map((item) => (
-            <li key={item.id} className={cn("rounded-lg border border-l-4 bg-card px-3 py-2", REVISION_TONE[item.status].edge)}>
+            <li key={item.id} className={cn("border border-l-4 bg-card px-3 py-2", REVISION_TONE[item.status].edge)}>
               <div className="flex items-start gap-2">
                 <CommentPin nomor={item.nomor} status={item.status} />
                 <p>{item.komentar}</p>
@@ -1051,7 +1053,7 @@ function CommentIndex({
             onMouseLeave={() => onHover(null)}
             onFocus={() => onHover({ item, paragraphId: paragraph.id })}
             onBlur={() => onHover(null)}
-            className={cn("rounded-lg border border-l-4 bg-card p-3 text-sm", REVISION_TONE[item.status].edge)}
+            className={cn("border border-l-4 bg-card p-3 text-sm", REVISION_TONE[item.status].edge)}
           >
             <div className="flex items-start gap-2">
               <CommentPin nomor={item.nomor} status={item.status} />
@@ -1143,7 +1145,7 @@ function Preview({
         </div>
       )}
 
-      <form action={action} className="mt-6 grid gap-3 rounded-xl border bg-card p-5 shadow-sm">
+      <form action={action} className="mt-6 grid gap-3 sheet p-5">
         <Label htmlFor="catatan-versi">Catatan untuk pembimbing (opsional)</Label>
         <Textarea
           id="catatan-versi"

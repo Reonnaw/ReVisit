@@ -34,10 +34,10 @@ export function Faq() {
     <section aria-labelledby="faq-judul" className="border-t py-16 sm:py-24">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
         <SectionHeading id="faq-judul" title="Yang sering ditanyakan sebelum mulai." />
-        <div className="divide-y rounded-xl border bg-card">
+        <div className="ruled divide-y">
           {questions.map(({ q, a }, i) => (
             <Reveal key={q} delay={i * 80}>
-              <details className="group px-5 py-4 sm:px-6">
+              <details className="group py-4">
                 <summary className="flex list-none items-center justify-between gap-4 rounded-md font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
                   {q}
                   <ChevronDown

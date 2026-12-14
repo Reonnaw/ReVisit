@@ -109,7 +109,7 @@ export default function AboutPage() {
       <Section id="inovasi" title="Solusi dan nilai inovasi">
         <ul className="grid gap-4 sm:grid-cols-2">
           {innovations.map(({ title, text }) => (
-            <li key={title} className="rounded-xl border bg-card p-5">
+            <li key={title} className="border-t-2 border-foreground/80 pt-4">
               <h3 className="font-semibold">{title}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{text}</p>
             </li>
@@ -118,9 +118,9 @@ export default function AboutPage() {
       </Section>
 
       <Section id="pengguna" title="Target pengguna">
-        <dl className="space-y-4">
+        <dl className="ruled divide-y">
           {audiences.map(({ title, text }) => (
-            <div key={title} className="rounded-xl border bg-card p-5">
+            <div key={title} className="py-4">
               <dt className="font-semibold">{title}</dt>
               <dd className="mt-1 text-muted-foreground">{text}</dd>
             </div>

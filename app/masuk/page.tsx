@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Card, CardContent } from "@/components/ui/card";
 import { LoginForm } from "./login-form";
 
@@ -10,7 +11,10 @@ export default function LoginPage() {
   return (
     <main className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-12 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_1fr] lg:gap-16">
       <div className="mx-auto w-full max-w-md">
-        <Brand />
+        <div className="flex items-center justify-between">
+          <Brand />
+          <ThemeToggle />
+        </div>
         <h1 className="mt-8 font-draft text-4xl leading-tight font-semibold tracking-[-0.02em]">
           Masuk ke akunmu
         </h1>

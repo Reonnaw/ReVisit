@@ -71,7 +71,7 @@ async function Changes({ params }: Props) {
           </p>
           <ul className="mt-4 grid gap-4">
             {claimed.map((item) => (
-              <li key={item.id} className="rounded-xl border bg-card p-5 shadow-sm">
+              <li key={item.id} className="sheet p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm text-muted-foreground">
                     {babLabel(item.bab)}, komentar dari versi {item.baselineNomor}

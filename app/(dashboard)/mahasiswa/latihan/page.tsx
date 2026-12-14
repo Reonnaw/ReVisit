@@ -40,7 +40,7 @@ async function Practice() {
   }
   if (overview.thesis.status === "BIMBINGAN") {
     return (
-      <div className="mt-6 max-w-prose rounded-xl border bg-card p-5 shadow-sm">
+      <div className="mt-6 max-w-prose sheet p-5">
         <h2 className="font-draft text-lg font-semibold">Latihan terbuka setelah ACC sempro</h2>
         <p className="mt-2 text-muted-foreground">
           Begitu pembimbing memberi ACC, komentar revisi, bank pertanyaan prodi, dan kalimat penting dari skripsimu menjadi

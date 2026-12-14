@@ -208,7 +208,7 @@ export function DraftArticle({
       {emphasis && <style>{emphasis}</style>}
       {leaderId && <CommentLeader id={leaderId} status={statusById.get(leaderId)!} target={leaderTarget} />}
       <div className="min-w-0">
-        {entries.length > 0 && <div className="mx-auto mb-6 max-w-[21cm] rounded-xl border bg-card p-4 xl:hidden">{summary}</div>}
+        {entries.length > 0 && <div className="mx-auto mb-6 max-w-[21cm] sheet p-4 xl:hidden">{summary}</div>}
         {orphanItems.length > 0 && (
           <section aria-labelledby="orphan-heading" className="mx-auto mb-8 max-w-[21cm]">
             <h2 id="orphan-heading" className="font-draft text-lg font-semibold">
@@ -658,7 +658,7 @@ function CommentCard({
       onFocus={onHover && (() => onHover(item.id))}
       onBlur={onHover && (() => onHover(null))}
       className={cn(
-        "scroll-mt-32 scroll-mb-4 rounded-xl border border-l-4 bg-card shadow-sm transition-shadow",
+        "scroll-mt-32 scroll-mb-4 border border-l-4 bg-card shadow-sm transition-shadow",
         REVISION_TONE[item.status].edge,
         compact ? "p-3 text-sm" : "p-4 text-base",
         active && "shadow-md ring-2 ring-foreground/70",

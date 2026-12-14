@@ -33,7 +33,7 @@ export function UserForm() {
   const [state, action, pending] = useActionState(submit, {});
 
   return (
-    <form action={action} className="grid gap-4 rounded-xl border bg-card p-5 shadow-sm">
+    <form action={action} className="grid gap-4 sheet p-5">
       <h2 className="font-draft text-lg font-semibold">Tambah akun</h2>
       <div className="grid gap-2">
         <Label htmlFor="nama">Nama lengkap</Label>

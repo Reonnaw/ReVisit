@@ -35,7 +35,7 @@ async function QuestionBank() {
           {groupByBab(questions).map(({ bab, items }) => (
             <section key={bab}>
               <h2 className="mb-3 font-draft text-lg font-semibold">{babLabel(bab)}</h2>
-              <ul className="divide-y rounded-xl border bg-card shadow-sm">
+              <ul className="ruled divide-y">
                 {items.map(({ id, pertanyaan, dibuatOleh }) => (
                   <li key={id} className="flex items-start justify-between gap-4 p-4">
                     <div>

@@ -26,9 +26,9 @@ async function UserTable() {
   const users = await listUsers();
 
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
+    <div className="ruled overflow-x-auto">
       <table className="w-full text-left">
-        <thead className="border-b text-sm text-muted-foreground">
+        <thead className="border-b border-foreground/40 text-sm text-muted-foreground">
           <tr>
             <th scope="col" className="px-5 py-3 font-medium">Nama</th>
             <th scope="col" className="px-5 py-3 font-medium">Peran</th>

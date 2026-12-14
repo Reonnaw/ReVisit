@@ -105,7 +105,7 @@ export function PracticeSession({ due }: { due: number }) {
 
   if (!card) {
     return (
-      <div role="status" className="grid gap-3 rounded-xl border bg-card p-5 shadow-sm">
+      <div role="status" className="grid gap-3 sheet p-5">
         <h3 className="font-semibold">
           {cards.length === 0 ? "Tidak ada kartu yang perlu diulang sekarang." : `Latihan selesai: ${cards.length} kartu.`}
         </h3>
@@ -129,7 +129,7 @@ export function PracticeSession({ due }: { due: number }) {
   const blankParts = card.sumber === "ISIAN" ? card.depan.split(BLANK) : null;
 
   return (
-    <section aria-label="Kartu latihan" className="rounded-xl border bg-card p-5 shadow-sm sm:p-7">
+    <section aria-label="Kartu latihan" className="sheet p-5 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
         <p>
           Kartu {index + 1} dari {cards.length}, {CARD_SOURCE_LABEL[card.sumber]}, {babLabel(card.bab)}

@@ -47,7 +47,7 @@ export function ImportForm({ thesisId }: { thesisId: string }) {
   const [error, action, pending] = useActionState(submit, "");
 
   return (
-    <form action={action} className="grid gap-5 rounded-xl border bg-card p-5 shadow-sm">
+    <form action={action} className="grid gap-5 sheet p-5">
       <div className="grid gap-2">
         <Label htmlFor="file">File draf (.docx, maksimal 10 MB)</Label>
         <Input id="file" name="file" type="file" accept={`.docx,${DOCX_MIME}`} required className="h-auto py-2" />

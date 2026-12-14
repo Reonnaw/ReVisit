@@ -62,7 +62,7 @@ async function LecturerSchedule() {
           {items.length === 0 ? (
             <p className="text-muted-foreground">{empty}</p>
           ) : (
-            <ul className="divide-y rounded-xl border bg-card shadow-sm">
+            <ul className="ruled divide-y">
               {items.map((session) => (
                 <li key={session.id} className="grid gap-3 p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-8">
                   <div className="grid gap-1">
