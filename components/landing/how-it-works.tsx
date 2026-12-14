@@ -32,7 +32,7 @@ const flow: { status: RevisionStatus; text: string }[] = [
 export function HowItWorks() {
   return (
     <section id="cara-kerja" aria-labelledby="cara-kerja-judul" className="border-t py-16 sm:py-24">
-      <SectionHeading id="cara-kerja-judul" eyebrow="Cara kerja" title="Dari draf pertama sampai siap sempro.">
+      <SectionHeading id="cara-kerja-judul" title="Dari draf pertama sampai siap sempro.">
         Empat langkah yang sama di setiap putaran revisi.
       </SectionHeading>
 

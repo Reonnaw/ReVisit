@@ -23,7 +23,7 @@ const problems = [
 export function Problem() {
   return (
     <section aria-labelledby="masalah" className="border-t py-16 sm:py-24">
-      <SectionHeading id="masalah" eyebrow="Masalahnya" title="Revisi skripsi sering tersendat di hal yang sama.">
+      <SectionHeading id="masalah" title="Revisi skripsi sering tersendat di hal yang sama.">
         Bimbingan bukan lambat karena isinya sulit, tetapi karena waktu habis
         untuk mencari apa yang berubah.
       </SectionHeading>

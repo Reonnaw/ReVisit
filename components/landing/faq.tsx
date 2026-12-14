@@ -33,7 +33,7 @@ export function Faq() {
   return (
     <section aria-labelledby="faq-judul" className="border-t py-16 sm:py-24">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
-        <SectionHeading id="faq-judul" eyebrow="Pertanyaan umum" title="Yang sering ditanyakan sebelum mulai." />
+        <SectionHeading id="faq-judul" title="Yang sering ditanyakan sebelum mulai." />
         <div className="divide-y rounded-xl border bg-card">
           {questions.map(({ q, a }, i) => (
             <Reveal key={q} delay={i * 80}>

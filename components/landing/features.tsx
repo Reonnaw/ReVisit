@@ -72,7 +72,7 @@ const features = [
 export function Features() {
   return (
     <section id="fitur" aria-labelledby="fitur-judul" className="border-t py-16 sm:py-24">
-      <SectionHeading id="fitur-judul" eyebrow="Fitur" title="Semua yang dibutuhkan satu putaran bimbingan.">
+      <SectionHeading id="fitur-judul" title="Semua yang dibutuhkan satu putaran bimbingan.">
         Dari menulis draf, meninjau perubahan, menjadwalkan pertemuan, sampai
         berlatih menjawab pertanyaan penguji.
       </SectionHeading>

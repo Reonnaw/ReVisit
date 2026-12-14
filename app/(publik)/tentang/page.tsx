@@ -55,7 +55,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
   return (
     <Reveal>
       <section aria-labelledby={id} className="border-t py-12">
-        <h2 id={id} className="text-2xl font-bold tracking-tight">
+        <h2 id={id} className="font-draft text-2xl font-semibold tracking-[-0.01em] sm:text-3xl">
           {title}
         </h2>
         <div className="mt-5">{children}</div>
@@ -68,8 +68,7 @@ export default function AboutPage() {
   return (
     <article className="mx-auto max-w-3xl">
       <header className="py-12 sm:py-16">
-        <p className="text-sm font-semibold tracking-wide text-primary uppercase">Tentang ReVisit</p>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+        <h1 className="font-draft text-4xl leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-5xl">
           Bimbingan skripsi yang berpusat pada perubahan.
         </h1>
         <p className="mt-5 text-lg text-muted-foreground">
