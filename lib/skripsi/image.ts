@@ -21,3 +21,30 @@ export function imageInfo(bytes: Uint8Array): { ext: "png" | "jpg"; lebar: numbe
   }
   return null;
 }
+
+/**
+ * Membaca badan permintaan sampai `limit` byte. Header Content-Length tidak bisa dipercaya
+ * (unggahan chunked tidak memilikinya), jadi pembacaan dihentikan begitu melewati batas.
+ * Null jika isinya lebih besar dari batas.
+ */
+export async function readLimited(body: ReadableStream<Uint8Array> | null, limit: number): Promise<Uint8Array | null> {
+  if (!body) return new Uint8Array();
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (let part = await reader.read(); !part.done; part = await reader.read()) {
+    size += part.value.length;
+    if (size > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(part.value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return bytes;
+}

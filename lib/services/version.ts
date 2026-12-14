@@ -12,7 +12,7 @@ import { prisma } from "@/lib/prisma";
 import { draftFileKey, storage } from "@/lib/storage";
 import { canAccessThesis, type SessionUser } from "./access";
 import { UserError } from "./errors";
-import { loadGambar, saveGambar } from "./gambar";
+import { loadGambar, MAX_GAMBAR_PER_DOCX, saveGambar } from "./gambar";
 
 export const uploadKeyPattern = /^uploads\/[\w-]+\/[0-9a-f-]{36}\.docx$/;
 
@@ -54,7 +54,9 @@ async function readUploadedDocx(thesisId: string, uploadKey: string) {
   const reason = rejectReason(bytes);
   if (reason) throw new UserError(reason);
   try {
-    return await parseDocx(bytes, { onImage: (image) => saveGambar(thesisId, image) });
+    let saved = 0;
+    // Gambar di atas batas jumlah menjadi tanda [Gambar] yang bisa diunggah ulang dari editor.
+    return await parseDocx(bytes, { onImage: (image) => (saved++ < MAX_GAMBAR_PER_DOCX ? saveGambar(thesisId, image) : Promise.resolve(null)) });
   } catch (error) {
     if (error instanceof DocxError) throw new UserError(error.message);
     throw error;

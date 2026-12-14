@@ -10,8 +10,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/skripsi/[th
     return Response.json({ error: "Ukuran gambar melebihi 5 MB." }, { status: 413 });
   }
   try {
-    const bytes = new Uint8Array(await request.arrayBuffer());
-    return Response.json(await uploadGambar(user, thesisId, bytes));
+    return Response.json(await uploadGambar(user, thesisId, request.body));
   } catch (error) {
     if (error instanceof UserError) return Response.json({ error: error.message }, { status: 400 });
     throw error;

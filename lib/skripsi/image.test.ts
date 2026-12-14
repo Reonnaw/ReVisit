@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { imageInfo } from "./image";
+import { imageInfo, readLimited } from "./image";
 
 describe("imageInfo", () => {
   it("membaca ukuran PNG", () => {
@@ -18,5 +18,23 @@ describe("imageInfo", () => {
 
   it("menolak format lain", () => {
     expect(imageInfo(new TextEncoder().encode("GIF89a................"))).toBeNull();
+  });
+});
+
+describe("readLimited", () => {
+  const stream = (...chunks: number[]) =>
+    new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const size of chunks) controller.enqueue(new Uint8Array(size).fill(7));
+        controller.close();
+      },
+    });
+
+  it("menggabungkan potongan selama masih di bawah batas", async () => {
+    expect(await readLimited(stream(3, 4), 7)).toEqual(new Uint8Array(7).fill(7));
+  });
+
+  it("berhenti begitu melewati batas, walau tanpa Content-Length", async () => {
+    expect(await readLimited(stream(4, 4, 4), 7)).toBeNull();
   });
 });
