@@ -354,7 +354,7 @@ function CommentSummary({
           {counts.DITERIMA} dari {counts.SEMUA} selesai
         </p>
       </div>
-      <div aria-hidden className="mt-2 flex h-2 overflow-hidden rounded-full bg-muted">
+      <div aria-hidden className="mt-2 flex h-2 overflow-hidden bg-muted">
         {(["DITERIMA", "DIKLAIM", "TERBUKA", "DITOLAK"] as const).map((status) => (
           <span key={status} className={REVISION_DOT[status]} style={{ width: `${(counts[status] / counts.SEMUA) * 100}%` }} />
         ))}
@@ -366,7 +366,7 @@ function CommentSummary({
             type="button"
             aria-pressed={filter === status}
             onClick={() => onFilter(status)}
-            className="inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+            className="inline-flex h-7 items-center gap-1.5 rounded-sm border px-2.5 text-xs font-medium hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
           >
             {status !== "SEMUA" && <span aria-hidden className={cn("size-2 rounded-full", REVISION_DOT[status])} />}
             {status === "SEMUA" ? "Semua" : REVISION_STATUS_LABEL[status]}
@@ -813,7 +813,7 @@ function CommentPanel({ draft, nomor, onClose }: { draft: Draft; nomor: number; 
               key={note}
               type="button"
               onClick={() => addNote(note)}
-              className="rounded-full border px-2.5 py-1 text-xs hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="rounded-sm border px-2.5 py-1 text-xs hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               {note}
             </button>

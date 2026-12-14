@@ -93,7 +93,7 @@ export function SitasiMenu({
           <BookMarked aria-hidden />
           Sitasi
           {missing.length > 0 && (
-            <span className="rounded-full bg-warning-background px-1.5 text-xs font-semibold tabular-nums ring-1 ring-warning ring-inset">
+            <span className="rounded-sm bg-warning-background px-1.5 text-xs font-semibold tabular-nums ring-1 ring-warning ring-inset">
               {missing.length}
               <span className="sr-only"> sitasi tanpa entri pustaka</span>
             </span>

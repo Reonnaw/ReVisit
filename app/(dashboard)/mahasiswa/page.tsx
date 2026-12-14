@@ -96,7 +96,7 @@ async function ThesisList() {
                         <span className="font-semibold text-foreground tabular-nums">{itemCounts.DITERIMA ?? 0}</span> dari{" "}
                         <span className="tabular-nums">{total}</span> catatan sudah diterima dosen
                       </p>
-                      <div aria-hidden className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-muted">
+                      <div aria-hidden className="mt-3 flex h-2.5 overflow-hidden bg-muted">
                         {PROGRESS_ORDER.map((key) =>
                           itemCounts[key] ? (
                             <span key={key} className={REVISION_DOT[key]} style={{ width: `${(itemCounts[key] / total) * 100}%` }} />

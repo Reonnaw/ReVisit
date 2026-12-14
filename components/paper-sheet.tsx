@@ -47,7 +47,7 @@ export function MarginCommentCount({ count }: { count: number }) {
   return (
     <span
       aria-hidden
-      className="absolute top-0.5 -right-14 hidden items-center gap-1 rounded-full border bg-card px-2 py-0.5 font-sans text-xs font-medium xl:inline-flex"
+      className="absolute top-0.5 -right-14 hidden items-center gap-1 rounded-sm border bg-card px-2 py-0.5 font-sans text-xs font-medium xl:inline-flex"
     >
       <MessageSquare className="size-3.5 text-status-terbuka" />
       {count}
