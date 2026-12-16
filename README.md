@@ -19,9 +19,11 @@ Tema: *Empowering Innovation Through Technology*, subtema **Pendidikan dan Liter
 
 ## Fitur
 
-- **Mahasiswa**: impor `.docx` atau menulis di editor berformat A4, riwayat versi, unduh `.docx`, menandai catatan yang sudah diperbaiki, mengajukan jadwal bimbingan, latihan sempro.
-- **Dosen**: daftar perubahan per versi, catatan pada paragraf, menerima atau mengembalikan klaim, riwayat setiap catatan, jadwal bimbingan dengan ringkasan, status ACC, bank pertanyaan.
-- **Admin prodi**: kelola akun, daftarkan skripsi dan pembimbingnya, kelola bank pertanyaan.
+- **Mahasiswa**: impor `.docx` atau menulis di editor berformat A4, riwayat versi, unduh `.docx`, menandai catatan yang sudah diperbaiki, mengajukan jadwal bimbingan, mencetak kartu bimbingan, latihan sempro dengan perkembangan per bab.
+- **Dosen**: daftar perubahan per versi, catatan pada paragraf (bisa diubah atau dihapus sebelum ditanggapi), menerima atau mengembalikan klaim, riwayat setiap catatan, jadwal bimbingan dengan ringkasan, status ACC, bank pertanyaan.
+- **Admin prodi**: kelola akun dan reset kata sandi, daftarkan skripsi, ganti pembimbing, kelola bank pertanyaan.
+- **Semua peran**: ganti kata sandi sendiri, tanda “baru” pada skripsi yang ada kegiatannya sejak kunjungan terakhir.
+- **Koma**, kucing ReVisit: menemani di dashboard mahasiswa dan mengajak menebak kata yang dia duduki di paragraf skripsi sendiri. Telinganya tanda sisipkan (^) dari logo, ekornya tanda koma.
 - **Halaman publik**: beranda, [tentang](app/(publik)/tentang/page.tsx), dan [panduan](app/(publik)/panduan/page.tsx) per peran.
 
 ## Teknologi
@@ -42,15 +44,16 @@ Tema: *Empowering Innovation Through Technology*, subtema **Pendidikan dan Liter
 ```
 app/
   (publik)/          beranda, /tentang, /panduan (header dan footer bersama)
-  (dashboard)/       halaman mahasiswa, dosen, admin, skripsi, jadwal, latihan
+  (dashboard)/       halaman mahasiswa, dosen, admin, akun, skripsi, jadwal, latihan
   api/               unduh .docx per versi, unggah dan tampilkan gambar skripsi
   masuk/             halaman login
-components/          komponen UI bersama; components/landing untuk beranda
+components/          komponen UI bersama; components/landing untuk beranda, components/koma untuk maskot
 lib/
   services/          logika bisnis dan pemeriksaan akses, satu-satunya pintu ke database
   matching/          normalisasi teks, kemiripan Jaccard, pemasangan paragraf, diff kata
   docx/              parsing dan pembuatan .docx
-  practice/          kartu isian dan jadwal Leitner
+  practice/          kartu isian, jadwal Leitner, dan perkembangan per bab
+  koma/              sapaan Koma dan ronde tebak kata
   auth/  storage/  ai/  editor/  revision/  landing/
 prisma/              skema, migrasi, dan data contoh
 proxy.ts             pengalihan cepat berdasarkan peran sebelum halaman dirender

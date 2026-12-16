@@ -15,11 +15,15 @@ const groups = [
       },
       {
         title: "Jadwal bimbingan",
-        text: "Ajukan tanggal dan jam bimbingan; dosen menyetujui lalu menutupnya dengan ringkasan pertemuan.",
+        text: "Ajukan tanggal dan jam bimbingan; dosen menutupnya dengan ringkasan, dan semuanya terkumpul di kartu bimbingan siap cetak.",
       },
       {
         title: "Latihan sempro",
         text: "Kartu isian dari kalimat penting skripsimu, diulang dengan sistem Leitner tiga kotak. Soal tambahan dari AI bersifat opsional.",
+      },
+      {
+        title: "Koma, teman mengerjakan skripsi",
+        text: "Kucing yang duduk di atas kertasmu. Elus dia, atau tebak kata yang dia tutupi di paragraf tulisanmu sendiri.",
       },
     ],
   },
@@ -49,7 +53,7 @@ const groups = [
     features: [
       {
         title: "Kelola akun dan skripsi",
-        text: "Buat akun mahasiswa dan dosen, daftarkan skripsi, lalu pasangkan dosen pembimbingnya.",
+        text: "Buat akun mahasiswa dan dosen, daftarkan skripsi, lalu pasangkan atau ganti dosen pembimbingnya.",
       },
     ],
   },

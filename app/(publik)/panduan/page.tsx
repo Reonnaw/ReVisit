@@ -33,11 +33,11 @@ const guides: Guide[] = [
       },
       {
         title: "Ajukan jadwal bimbingan",
-        text: "Di menu “Jadwal bimbingan”, pilih tanggal serta jam mulai dan selesai. Statusnya berubah begitu dosen menyetujui.",
+        text: "Di menu “Jadwal bimbingan”, pilih tanggal serta jam mulai dan selesai. Statusnya berubah begitu dosen menyetujui. Bimbingan yang sudah selesai terkumpul di “Kartu bimbingan” yang siap dicetak.",
       },
       {
         title: "Berlatih sebelum sempro",
-        text: "Setelah dosen memberi status ACC sempro, buka “Latihan sempro” dan tekan “Mulai latihan”. Kartu yang belum kamu kuasai akan muncul lebih sering.",
+        text: "Setelah dosen memberi status ACC sempro, buka “Latihan sempro” dan tekan “Mulai latihan”. Kartu yang belum kamu kuasai akan muncul lebih sering, dan “Perkembangan per bab” menunjukkan bab yang perlu diulang.",
       },
     ],
   },
@@ -52,7 +52,7 @@ const guides: Guide[] = [
       },
       {
         title: "Tulis catatan revisi",
-        text: "Di tampilan versi, pilih “Komentari paragraf ini” pada paragraf yang perlu diperbaiki.",
+        text: "Di tampilan versi, blok teks pada paragraf yang perlu diperbaiki, lalu tulis komentarnya. Komentar bisa diubah atau dihapus selama mahasiswa belum menanggapinya.",
       },
       {
         title: "Nilai klaim mahasiswa",
@@ -75,11 +75,11 @@ const guides: Guide[] = [
     steps: [
       {
         title: "Tambah akun",
-        text: "Di menu “Pengguna”, isi nama, email, NIM atau NIDN, peran, dan kata sandi awal, lalu bagikan email dan kata sandinya kepada pengguna.",
+        text: "Di menu “Pengguna”, isi nama, email, NIM atau NIDN, peran, dan kata sandi awal, lalu bagikan email dan kata sandinya kepada pengguna. Pilih “Ubah” untuk memperbaiki data atau memberi kata sandi baru.",
       },
       {
         title: "Daftarkan skripsi",
-        text: "Di menu “Skripsi”, pilih mahasiswa, tulis judul, dan pilih dosen pembimbing.",
+        text: "Di menu “Skripsi”, pilih mahasiswa, tulis judul, dan pilih dosen pembimbing. Judul dan pembimbing bisa diganti kapan saja.",
       },
       {
         title: "Kelola bank pertanyaan",
@@ -96,7 +96,7 @@ export default function GuidePage() {
         <h1 className="font-draft text-4xl leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-5xl">Cara memakai ReVisit</h1>
         <p className="mt-5 text-lg text-muted-foreground">
           Akun dibuat oleh admin prodi. Setelah <Link href="/masuk" className="font-medium text-primary hover:underline">masuk</Link>,
-          kamu langsung diarahkan ke halaman sesuai peranmu.
+          kamu langsung diarahkan ke halaman sesuai peranmu. Klik namamu di kanan atas untuk mengganti kata sandi.
         </p>
         <nav aria-label="Pilih peran" className="mt-6 flex flex-wrap gap-2">
           {guides.map(({ id, role }) => (
