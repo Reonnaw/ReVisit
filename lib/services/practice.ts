@@ -1,6 +1,7 @@
 import "server-only";
 import { generateExamQuestions, isAiEnabled } from "@/lib/ai/groq";
 import type { CardSource, PracticeResult } from "@/lib/generated/prisma/enums";
+import { buatRonde } from "@/lib/koma/tebak";
 import { similarity } from "@/lib/matching/match";
 import { normalizeText } from "@/lib/matching/normalize";
 import { makeCloze } from "@/lib/practice/cloze";
@@ -117,6 +118,15 @@ export async function syncCards(thesisId: string) {
     },
     { timeout: 30_000 },
   );
+}
+
+/** Ronde tebak kata dengan Koma. Terbuka sejak draf pertama, tidak menunggu ACC seperti latihan sempro. */
+export async function listGuessRounds(user: SessionUser) {
+  const thesis = await prisma.thesis.findFirst({ where: { mahasiswaId: user.id }, select: { id: true } });
+  if (!thesis || user.role !== "MAHASISWA") throw new UserError("Skripsimu belum terdaftar.");
+  const rondes = buatRonde((await latestParagraphs(thesis.id)).filter(({ bab }) => bab > 0));
+  if (rondes.length === 0) throw new UserError("Drafmu belum punya paragraf yang cukup panjang untuk ditebak.");
+  return rondes;
 }
 
 async function requirePracticeThesis(user: SessionUser) {

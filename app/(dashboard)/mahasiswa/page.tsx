@@ -45,6 +45,7 @@ async function ThesisList() {
         {utama && (
           <div className="flex min-h-9 items-end self-end sm:-mt-12 sm:max-w-md sm:pr-6">
             <KomaDashboard
+              bisaMain={utama.versions.length > 0}
               {...sapaanKoma({ status: utama.status, latestNomor: utama.versions[0]?.nomor ?? null, counts: utama.itemCounts })}
             />
           </div>
