@@ -5,6 +5,7 @@ import { similarity } from "@/lib/matching/match";
 import { normalizeText } from "@/lib/matching/normalize";
 import { makeCloze } from "@/lib/practice/cloze";
 import { nextReview } from "@/lib/practice/leitner";
+import { practiceProgress } from "@/lib/practice/progress";
 import { prisma } from "@/lib/prisma";
 import { blockKinds, plainText } from "@/lib/skripsi/format";
 import type { SessionUser } from "./access";
@@ -12,6 +13,8 @@ import { UserError } from "./errors";
 
 const MAX_CLOZE_PER_BAB = 5;
 const SESSION_SIZE = 20;
+/** Perkembangan dihitung dari jawaban terbaru saja, supaya bab yang sudah membaik tidak terus dianggap lemah. */
+const RECENT_ATTEMPTS = 200;
 
 type CardData = { sumber: CardSource; bab: number; depan: string; belakang: string; paragraphId: string | null };
 
@@ -135,14 +138,21 @@ export async function getPracticeOverview(user: SessionUser) {
   });
   if (!thesis) return null;
 
-  const [boxes, sources, due, paragraphs] = await Promise.all([
+  const [boxes, sources, due, paragraphs, attempts] = await Promise.all([
     prisma.studyCard.groupBy({ by: ["kotak"], where: { thesisId: thesis.id }, _count: true }),
     prisma.studyCard.groupBy({ by: ["sumber"], where: { thesisId: thesis.id }, _count: true }),
     prisma.studyCard.count({ where: { thesisId: thesis.id, jadwalUlang: { lte: new Date() } } }),
     latestParagraphs(thesis.id),
+    prisma.practiceAttempt.findMany({
+      where: { card: { thesisId: thesis.id } },
+      orderBy: { createdAt: "desc" },
+      take: RECENT_ATTEMPTS,
+      select: { hasil: true, durasiDetik: true, card: { select: { bab: true } } },
+    }),
   ]);
   return {
     thesis,
+    progress: practiceProgress(attempts.map(({ card, ...attempt }) => ({ ...attempt, bab: card.bab }))),
     due,
     boxes: Object.fromEntries(boxes.map(({ kotak, _count }) => [kotak, _count])) as Record<number, number>,
     sources: Object.fromEntries(sources.map(({ sumber, _count }) => [sumber, _count])) as Partial<Record<CardSource, number>>,

@@ -7,6 +7,7 @@ import { BOXES } from "@/lib/practice/leitner";
 import { getPracticeOverview } from "@/lib/services/practice";
 import { AiQuestionForm } from "./ai-form";
 import { PracticeSession } from "./practice-session";
+import { PracticeProgress } from "./progress";
 
 export const metadata: Metadata = { title: "Latihan sempro" };
 
@@ -64,6 +65,7 @@ async function Practice() {
               : "Kartu disiapkan dari komentar revisi, bank pertanyaan, dan isi skripsimu saat latihan dimulai."}
         </p>
         <PracticeSession due={overview.due} />
+        <PracticeProgress {...overview.progress} />
       </div>
 
       <aside className="grid gap-8">
