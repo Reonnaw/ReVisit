@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Brand } from "@/components/brand";
-import { Koma } from "@/components/koma/koma";
+import { KomaHalaman } from "@/components/koma/koma-halaman";
 
 export default function NotFound() {
   return (
@@ -12,9 +12,11 @@ export default function NotFound() {
       <p className="mt-3 text-muted-foreground">
         Alamatnya salah, atau kamu tidak punya akses ke halaman ini.
       </p>
-      <div className="mt-6 self-end border-b-2 border-foreground/80 pr-4 pl-10">
-        <Koma teks="Sudah kucari sampai ke bawah kertas. Halaman ini tidak ada di daftar isi." />
-      </div>
+      <KomaHalaman
+        besar
+        teks="Sudah kucari sampai ke bawah kertas. Halaman ini tidak ada di daftar isi."
+        className="mt-6 border-b-2 border-foreground/80 pr-4 pl-10"
+      />
       <Link
         href="/"
         className="mt-8 self-start rounded-sm font-medium underline decoration-border underline-offset-4 outline-none hover:decoration-foreground focus-visible:ring-3 focus-visible:ring-ring/50"

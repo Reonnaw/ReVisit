@@ -33,6 +33,7 @@ import {
 } from "react";
 import { LogoMark } from "@/components/brand";
 import { ChangeList } from "@/components/change-list";
+import { KomaEditor } from "@/components/koma/koma-halaman";
 import { MarginCommentCount, PaperSheet, paragraphClass } from "@/components/paper-sheet";
 import { gambarUrl } from "@/components/skripsi-objek";
 import { CommentLeader } from "@/components/comment-leader";
@@ -842,6 +843,7 @@ function Editor({ thesisId, cover, baseNomor, paragraphs }: Props) {
       </div>
 
       <footer className="flex flex-wrap items-center gap-x-4 border-t bg-card px-3 py-1 text-xs text-muted-foreground sm:px-4">
+        <KomaEditor />
         {active && <span>{babLabel(active.bab)}</span>}
         <span className="tabular-nums">{wordCount.toLocaleString("id-ID")} kata</span>
         {baseNomor > 0 && <span className="tabular-nums">{changes.total} perubahan dari versi {baseNomor}</span>}

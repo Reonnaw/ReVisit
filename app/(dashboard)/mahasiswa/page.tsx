@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { GuideLink } from "@/components/guide-link";
 import { KomaDashboard } from "@/components/koma/koma-dashboard";
+import { KomaHalaman } from "@/components/koma/koma-halaman";
 import { REVISION_DOT, SessionStatusBadge, StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -52,9 +53,12 @@ async function ThesisList() {
         )}
       </div>
       {theses.length === 0 && (
-        <p className="text-muted-foreground">
-          Skripsimu belum terdaftar. Minta admin prodi mendaftarkan judul dan dosen pembimbingmu.
-        </p>
+        <>
+          <p className="text-muted-foreground">
+            Skripsimu belum terdaftar. Minta admin prodi mendaftarkan judul dan dosen pembimbingmu.
+          </p>
+          <KomaHalaman tombol teks="Aku tunggu kertasmu di sini." className="mt-12 border-b pr-2" />
+        </>
       )}
       {theses.map(({ id, judul, status, dosen, versions: [latest], sessions: [nextSession], itemCounts }) => {
         const step = nextStepForMahasiswa({ thesisId: id, status, latestNomor: latest?.nomor ?? null, counts: itemCounts });

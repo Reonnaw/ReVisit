@@ -23,7 +23,7 @@ Tema: *Empowering Innovation Through Technology*, subtema **Pendidikan dan Liter
 - **Dosen**: daftar perubahan per versi, catatan pada paragraf (bisa diubah atau dihapus sebelum ditanggapi), menerima atau mengembalikan klaim, riwayat setiap catatan, jadwal bimbingan dengan ringkasan, status ACC, bank pertanyaan.
 - **Admin prodi**: kelola akun dan reset kata sandi, daftarkan skripsi, ganti pembimbing, kelola bank pertanyaan.
 - **Semua peran**: ganti kata sandi sendiri, tanda “baru” pada skripsi yang ada kegiatannya sejak kunjungan terakhir.
-- **Koma**, kucing ReVisit: menemani di dashboard mahasiswa dan mengajak menebak kata yang dia duduki di paragraf skripsi sendiri. Telinganya tanda sisipkan (^) dari logo, ekornya tanda koma.
+- **Koma**, kucing ReVisit: muncul kecil di setiap halaman (bisa disembunyikan), dan di dashboard mahasiswa mengajak menebak kata yang dia duduki di paragraf skripsi sendiri. Telinganya tanda sisipkan (^) dari logo, ekornya tanda koma.
 - **Halaman publik**: beranda, [tentang](app/(publik)/tentang/page.tsx), dan [panduan](app/(publik)/panduan/page.tsx) per peran.
 
 ## Teknologi

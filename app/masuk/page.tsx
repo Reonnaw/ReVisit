@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
+import { KomaHalaman } from "@/components/koma/koma-halaman";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Card, CardContent } from "@/components/ui/card";
 import { LoginForm } from "./login-form";
@@ -18,9 +19,10 @@ export default function LoginPage() {
         <h1 className="mt-8 font-draft text-4xl leading-tight font-semibold tracking-[-0.02em]">
           Masuk ke akunmu
         </h1>
-        <p className="mt-3 mb-8 text-muted-foreground">
+        <p className="mt-3 mb-6 text-muted-foreground">
           Akun dibuat oleh admin prodi. Hubungi admin jika belum punya.
         </p>
+        <KomaHalaman className="pr-3" />
         <Card>
           <CardContent>
             <LoginForm />

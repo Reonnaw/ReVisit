@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sapaanKoma } from "./sapaan";
+import { kalimatHalaman, sapaanKoma } from "./sapaan";
 
 const base = { status: "BIMBINGAN" as const, latestNomor: 2, counts: {} };
 
@@ -19,5 +19,17 @@ describe("sapaanKoma", () => {
     expect(sapaanKoma({ ...base, counts: { DIKLAIM: 1, DITERIMA: 2 } }).suasana).toBe("tenang");
     expect(sapaanKoma(base).suasana).toBe("tenang");
     expect(sapaanKoma({ ...base, latestNomor: null }).suasana).toBe("tenang");
+  });
+});
+
+describe("kalimatHalaman", () => {
+  it("membedakan halaman yang alamatnya saling mengawali", () => {
+    const alamat = ["/skripsi/a", "/skripsi/a/versi/2", "/skripsi/a/versi/2/perubahan", "/skripsi/a/kartu-bimbingan", "/skripsi/a/revisi/b"];
+    expect(new Set(alamat.map(kalimatHalaman)).size).toBe(alamat.length);
+  });
+
+  it("kosong di dashboard mahasiswa dan punya kalimat cadangan untuk halaman lain", () => {
+    expect(kalimatHalaman("/mahasiswa")).toBeNull();
+    expect(kalimatHalaman("/halaman-baru")).toBeTruthy();
   });
 });
