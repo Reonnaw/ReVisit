@@ -28,14 +28,10 @@ export function listUsers() {
   });
 }
 
-export async function createUser(
-  user: SessionUser,
-  input: { nama: string; email: string; nimNidn: string; role: Role; password: string },
-) {
-  if (user.role !== "ADMIN") throw new UserError("Hanya admin prodi yang bisa menambah akun.");
-  const { password, ...data } = input;
+/** Menjalankan penyimpanan akun; email atau NIM/NIDN ganda menjadi pesan yang bisa dibaca admin. */
+async function saveUnique(save: () => Promise<unknown>) {
   try {
-    await prisma.user.create({ data: { ...data, passwordHash: await hash(password, 10) } });
+    await save();
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       throw new UserError("Email atau NIM/NIDN ini sudah dipakai akun lain.");
@@ -44,7 +40,35 @@ export async function createUser(
   }
 }
 
-/** Pilihan untuk form pendaftaran skripsi: mahasiswa yang belum punya skripsi, dan semua dosen. */
+export async function createUser(
+  user: SessionUser,
+  input: { nama: string; email: string; nimNidn: string; role: Role; password: string },
+) {
+  if (user.role !== "ADMIN") throw new UserError("Hanya admin prodi yang bisa menambah akun.");
+  const { password, ...data } = input;
+  const passwordHash = await hash(password, 10);
+  await saveUnique(() => prisma.user.create({ data: { ...data, passwordHash } }));
+}
+
+/** Peran tidak bisa diubah karena skripsi, catatan, dan jadwal akun itu bergantung padanya. */
+export async function updateUser(
+  user: SessionUser,
+  input: { id: string; nama: string; email: string; nimNidn: string; password?: string },
+) {
+  if (user.role !== "ADMIN") throw new UserError("Hanya admin prodi yang bisa mengubah akun.");
+  const { id, password, ...data } = input;
+  const passwordHash = password ? await hash(password, 10) : undefined;
+  if ((await prisma.user.count({ where: { id } })) === 0) throw new UserError("Akun tidak ditemukan.");
+  await saveUnique(() => prisma.user.update({ where: { id }, data: { ...data, passwordHash } }));
+}
+
+export async function changePassword(user: SessionUser, input: { lama: string; baru: string }) {
+  const { passwordHash } = await prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { passwordHash: true } });
+  if (!(await compare(input.lama, passwordHash))) throw new UserError("Kata sandi lama tidak cocok.");
+  await prisma.user.update({ where: { id: user.id }, data: { passwordHash: await hash(input.baru, 10) } });
+}
+
+/** Pilihan untuk form skripsi: mahasiswa yang belum punya skripsi, dan semua dosen. */
 export async function listThesisCandidates() {
   const select = { id: true, nama: true, nimNidn: true } as const;
   const [mahasiswa, dosen] = await Promise.all([

@@ -1,4 +1,4 @@
-import { BookOpen, House } from "lucide-react";
+import { BookOpen, House, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
@@ -48,10 +48,17 @@ async function Shell({ children }: { children: ReactNode }) {
               <ThemeToggle />
             </nav>
             <span aria-hidden className="hidden h-6 border-l sm:block" />
-            <div className="min-w-0 text-right text-sm leading-tight">
-              <p className="truncate font-draft text-base font-semibold">{user.name}</p>
-              <p className="text-muted-foreground">{ROLE_LABEL[user.role]}</p>
-            </div>
+            <Link
+              href="/akun"
+              title="Akun dan kata sandi"
+              className="group flex h-10 min-w-0 items-center rounded-sm px-3 text-sm leading-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-auto sm:px-0 sm:text-right"
+            >
+              <UserRound aria-hidden className="size-4 shrink-0 text-muted-foreground sm:hidden" />
+              <span className="sr-only min-w-0 sm:not-sr-only">
+                <span className="block truncate font-draft text-base font-semibold group-hover:underline">{user.name}</span>
+                <span className="block text-muted-foreground">{ROLE_LABEL[user.role]}</span>
+              </span>
+            </Link>
             <LogoutButton />
           </div>
         </div>

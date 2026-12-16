@@ -255,11 +255,22 @@ export function listAllTheses() {
       id: true,
       judul: true,
       status: true,
+      dosenId: true,
       mahasiswa: { select: { nama: true, nimNidn: true } },
       dosen: { select: { nama: true } },
     },
     orderBy: { mahasiswa: { nama: "asc" } },
   });
+}
+
+/** Mengganti pembimbing memindahkan seluruh akses: catatan dan jadwal lama ikut ke dosen yang baru. */
+export async function updateThesis(user: SessionUser, input: { id: string; judul: string; dosenId: string }) {
+  if (user.role !== "ADMIN") throw new UserError("Hanya admin prodi yang bisa mengubah skripsi.");
+  const { id, ...data } = input;
+  const dosen = await prisma.user.findUnique({ where: { id: input.dosenId }, select: { role: true } });
+  if (dosen?.role !== "DOSEN") throw new UserError("Pilih dosen pembimbing dari daftar.");
+  const { count } = await prisma.thesis.updateMany({ where: { id }, data });
+  if (count === 0) throw new UserError("Skripsi tidak ditemukan.");
 }
 
 export async function createThesis(

@@ -9,20 +9,23 @@ import { ThesisForm } from "./thesis-form";
 
 export const metadata: Metadata = { title: "Skripsi" };
 
-export default function AdminThesisPage() {
+type Props = Pick<PageProps<"/admin/skripsi">, "searchParams">;
+
+export default function AdminThesisPage({ searchParams }: Props) {
   return (
     <>
       <h1 className="mb-6 font-draft text-3xl font-semibold tracking-[-0.02em]">Skripsi</h1>
       <Suspense fallback={<p className="text-muted-foreground">Memuat daftar skripsi...</p>}>
-        <ThesisAdmin />
+        <ThesisAdmin searchParams={searchParams} />
       </Suspense>
     </>
   );
 }
 
-async function ThesisAdmin() {
+async function ThesisAdmin({ searchParams }: Props) {
   await requireRole("ADMIN");
-  const [theses, candidates] = await Promise.all([listAllTheses(), listThesisCandidates()]);
+  const [theses, candidates, { ubah }] = await Promise.all([listAllTheses(), listThesisCandidates(), searchParams]);
+  const editing = theses.find(({ id }) => id === ubah);
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -39,11 +42,17 @@ async function ThesisAdmin() {
                 {mahasiswa.nama} ({mahasiswa.nimNidn}), dibimbing {dosen.nama}
               </p>
               <p className="text-sm text-muted-foreground">{THESIS_STATUS_LABEL[status]}</p>
+              <Link
+                href={`/admin/skripsi?ubah=${id}#form-skripsi`}
+                className="justify-self-start text-sm font-medium text-primary hover:underline"
+              >
+                Ubah judul atau pembimbing<span className="sr-only"> {mahasiswa.nama}</span>
+              </Link>
             </li>
           ))}
         </ul>
       )}
-      <ThesisForm mahasiswa={candidates.mahasiswa} dosen={candidates.dosen} />
+      <ThesisForm key={editing?.id ?? "baru"} thesis={editing} mahasiswa={candidates.mahasiswa} dosen={candidates.dosen} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { requireRole } from "@/lib/auth/guard";
 import { ROLE_LABEL } from "@/lib/auth/roles";
@@ -7,24 +8,33 @@ import { UserForm } from "./user-form";
 
 export const metadata: Metadata = { title: "Admin prodi" };
 
-export default function AdminPage() {
+type Props = Pick<PageProps<"/admin">, "searchParams">;
+
+export default function AdminPage({ searchParams }: Props) {
   return (
     <>
       <h1 className="mb-6 font-draft text-3xl font-semibold tracking-[-0.02em]">Pengguna</h1>
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <Suspense fallback={<p className="text-muted-foreground">Memuat daftar pengguna...</p>}>
-          <UserTable />
-        </Suspense>
-        <UserForm />
-      </div>
+      <Suspense fallback={<p className="text-muted-foreground">Memuat daftar pengguna...</p>}>
+        <UserAdmin searchParams={searchParams} />
+      </Suspense>
     </>
   );
 }
 
-async function UserTable() {
+async function UserAdmin({ searchParams }: Props) {
   await requireRole("ADMIN");
-  const users = await listUsers();
+  const [users, { ubah }] = await Promise.all([listUsers(), searchParams]);
+  const editing = users.find(({ id }) => id === ubah);
 
+  return (
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <UserTable users={users} />
+      <UserForm key={editing?.id ?? "baru"} user={editing} />
+    </div>
+  );
+}
+
+function UserTable({ users }: { users: Awaited<ReturnType<typeof listUsers>> }) {
   return (
     <div className="ruled overflow-x-auto">
       <table className="w-full text-left">
@@ -34,6 +44,7 @@ async function UserTable() {
             <th scope="col" className="px-5 py-3 font-medium">Peran</th>
             <th scope="col" className="px-5 py-3 font-medium">NIM/NIDN</th>
             <th scope="col" className="px-5 py-3 font-medium">Email</th>
+            <th scope="col" className="px-5 py-3 font-medium"><span className="sr-only">Tindakan</span></th>
           </tr>
         </thead>
         <tbody className="divide-y">
@@ -43,6 +54,11 @@ async function UserTable() {
               <td className="px-5 py-3 whitespace-nowrap">{ROLE_LABEL[role]}</td>
               <td className="px-5 py-3 tabular-nums">{nimNidn}</td>
               <td className="px-5 py-3">{email}</td>
+              <td className="px-5 py-3">
+                <Link href={`/admin?ubah=${id}#form-akun`} className="font-medium text-primary hover:underline">
+                  Ubah<span className="sr-only"> akun {nama}</span>
+                </Link>
+              </td>
             </tr>
           ))}
         </tbody>
