@@ -36,7 +36,7 @@ async function UserAdmin({ searchParams }: Props) {
 
 function UserTable({ users }: { users: Awaited<ReturnType<typeof listUsers>> }) {
   return (
-    <div className="ruled overflow-x-auto">
+    <div className="relative ruled overflow-x-auto">
       <table className="w-full text-left">
         <thead className="border-b border-foreground/40 text-sm text-muted-foreground">
           <tr>
