@@ -6,6 +6,7 @@ import { GuideLink } from "@/components/guide-link";
 import { REVISION_DOT, SessionStatusBadge, StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { NewMark } from "@/components/visit-marker";
 import { requireRole } from "@/lib/auth/guard";
 import { nextStepForMahasiswa } from "@/lib/dashboard/next-step";
 import type { RevisionStatus } from "@/lib/generated/prisma/enums";
@@ -44,9 +45,13 @@ async function ThesisList() {
       {theses.map(({ id, judul, status, dosen, versions: [latest], sessions: [nextSession], itemCounts }) => {
         const step = nextStepForMahasiswa({ thesisId: id, status, latestNomor: latest?.nomor ?? null, counts: itemCounts });
         const total = Object.values(itemCounts).reduce((sum, count) => sum + count, 0);
+        const kabarDosen = latest?.revisionEvents[0]?.createdAt;
         return (
           <Card key={id}>
             <CardHeader>
+              {kabarDosen && (
+                <NewMark userId={user.id} thesisId={id} at={kabarDosen.getTime()} label="Ada tanggapan baru dari dosen" />
+              )}
               <h2 className="font-draft text-xl font-semibold text-balance">
                 <Link href={`/skripsi/${id}`} className="hover:text-primary hover:underline">
                   {judul}

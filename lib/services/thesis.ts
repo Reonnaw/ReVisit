@@ -10,11 +10,22 @@ import { diffWords } from "@/lib/matching/diff";
 import { plainText } from "@/lib/skripsi/format";
 import { countItemsByStatus, itemViewSelect, listClaimedItems, paragraphsAtVersion, toItemView } from "./revision";
 
-const latestVersion = {
-  orderBy: { nomor: "desc" },
-  take: 1,
-  select: { nomor: true, uploadedAt: true },
-} as const;
+/** Versi terbaru beserta kegiatan terakhir pihak lain di versi itu, untuk tanda "baru" di dashboard. */
+const latestVersion = (viewerId: string) =>
+  ({
+    orderBy: { nomor: "desc" },
+    take: 1,
+    select: {
+      nomor: true,
+      uploadedAt: true,
+      revisionEvents: {
+        where: { aktorId: { not: viewerId } },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { createdAt: true },
+      },
+    },
+  }) as const;
 
 /** Skripsi mahasiswa untuk dashboard: jumlah catatan per status dan jadwal terdekat yang belum lewat. */
 export async function listThesesByMahasiswa(mahasiswaId: string) {
@@ -25,7 +36,7 @@ export async function listThesesByMahasiswa(mahasiswaId: string) {
       judul: true,
       status: true,
       dosen: { select: { nama: true } },
-      versions: latestVersion,
+      versions: latestVersion(mahasiswaId),
       sessions: {
         where: { status: { in: ["DIAJUKAN", "DISETUJUI"] }, tanggal: { gte: new Date(`${todayInJakarta()}T00:00:00Z`) } },
         orderBy: [{ tanggal: "asc" }, { slotMulai: "asc" }],
@@ -45,7 +56,7 @@ export function listThesesByDosen(dosenId: string) {
       judul: true,
       status: true,
       mahasiswa: { select: { nama: true, nimNidn: true } },
-      versions: latestVersion,
+      versions: latestVersion(dosenId),
       _count: {
         select: {
           revisionItems: { where: { status: "DIKLAIM" } },

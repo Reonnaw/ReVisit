@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { GuideLink } from "@/components/guide-link";
+import { NewMark } from "@/components/visit-marker";
 import { requireRole } from "@/lib/auth/guard";
 import { formatTanggal, THESIS_STATUS_LABEL } from "@/lib/labels";
 import { listThesesByDosen } from "@/lib/services/thesis";
@@ -62,7 +63,15 @@ async function ThesisList() {
                 {mahasiswa.nama}{" "}
                 <span className="text-sm font-normal text-muted-foreground">
                   {mahasiswa.nimNidn}
-                </span>
+                </span>{" "}
+                {latest && (
+                  <NewMark
+                    userId={user.id}
+                    thesisId={id}
+                    at={Math.max(latest.uploadedAt.getTime(), latest.revisionEvents[0]?.createdAt.getTime() ?? 0)}
+                    label="Baru"
+                  />
+                )}
               </h2>
               <Link href={`/skripsi/${id}`} className="mt-1 block text-primary hover:underline">
                 {judul}
