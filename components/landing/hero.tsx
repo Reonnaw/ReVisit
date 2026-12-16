@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { KomaIntip } from "@/components/koma/koma-intip";
 import { Button } from "@/components/ui/button";
 import { Typewriter } from "./typewriter";
 
@@ -42,6 +43,7 @@ function Added({ step, children }: { step: number; children: string }) {
 function SkripsiPage() {
   return (
     <figure className="relative mx-auto w-full max-w-[34rem]">
+      <KomaIntip arah="bawah" teks="Halo! Aku Koma." className="right-4 bottom-full sm:right-10 sm:[--k:7.5rem]" />
       <div className="relative bg-card px-6 pt-8 pb-14 font-skripsi text-[15px] leading-[1.75] shadow-[0_1px_2px_rgb(68_52_20/0.08),0_18px_40px_-18px_rgb(68_52_20/0.35)] sm:px-10 sm:pr-44">
         {/* Batas area komentar, seperti panel markup di Word. */}
         <span aria-hidden className="absolute inset-y-0 right-40 hidden border-l border-dashed border-border sm:block" />

@@ -7,6 +7,10 @@ function Kepala({ ekspresi }: { ekspresi: Ekspresi }) {
   return (
     <g>
       <path d="M27 40C27 22 41 17 56 17s29 5 29 23c0 15-12 24-29 24S27 55 27 40Z" className="fill-card" />
+      {/* Bayangan tipis di pipi kanan dan rona pipi, supaya kepalanya tidak datar. */}
+      <path d="M85 40c0 15-12 24-29 24-6 0-11-1-16-4 22 2 37-9 38-32 5 4 7 8 7 12Z" className="fill-foreground/10" stroke="none" />
+      <ellipse cx="38" cy="49" rx="5" ry="3" className="fill-ink-red/20" stroke="none" />
+      <ellipse cx="74" cy="49" rx="5" ry="3" className="fill-ink-red/20" stroke="none" />
       <path d="M29 31 33 7l15 11M64 18 79 7l4 24" className="fill-card stroke-ink-red" strokeWidth={4} />
       {ekspresi === "biasa" ? (
         <g className="koma-mata fill-foreground" stroke="none">
@@ -42,8 +46,20 @@ export function KomaDuduk({ ekspresi, className }: { ekspresi: Ekspresi; classNa
         className="koma-ekor fill-foreground"
       />
       <path d="M38 58c-10 12-14 30-11 44 1 5 3 7 8 7h42c5 0 7-2 8-7 3-14-1-32-11-44Z" className="fill-card" />
+      <path d="M74 58c10 12 14 30 11 44-1 5-3 7-8 7H62c12-10 18-28 12-51Z" className="fill-foreground/10" stroke="none" />
       <path d="M47 109V94M65 109V94" fill="none" />
       <Kepala ekspresi={ekspresi} />
+    </svg>
+  );
+}
+
+/** Kepala Koma dengan dua kaki yang mencengkeram tepi; badannya terpotong di balik tepi itu. */
+export function KomaMengintip({ ekspresi, className }: { ekspresi: Ekspresi; className?: string }) {
+  return (
+    <svg {...svgProps} viewBox="16 2 80 66" className={cn("overflow-visible stroke-foreground", className)}>
+      <path d="M36 58h40v50H36Z" className="fill-card" />
+      <Kepala ekspresi={ekspresi} />
+      <path d="M26 78V65c0-8 14-8 14 0v13M72 78V65c0-8 14-8 14 0v13" className="fill-card" />
     </svg>
   );
 }

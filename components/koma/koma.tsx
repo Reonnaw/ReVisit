@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type Ekspresi, KomaDuduk } from "./koma-art";
+import { arahkanMata } from "./mata";
 
 const DENGKURAN = ["Prrr.", "Prrr... di belakang telinga juga.", "Sudah, nanti aku ketiduran.", "Satu elusan lagi."];
 const TIDUR_SETELAH = 45_000;
@@ -36,17 +37,9 @@ export function Koma({
       setTidur(false);
       timer = setTimeout(() => setTidur(true), TIDUR_SETELAH);
     }
-    // Arah mata ditulis ke CSS langsung, supaya gerakan kursor tidak merender ulang komponen.
     function lirik(event: PointerEvent) {
       bangun();
-      const element = button.current;
-      if (!element) return;
-      const box = element.getBoundingClientRect();
-      const dx = event.clientX - (box.left + box.width / 2);
-      const dy = event.clientY - (box.top + box.height / 3);
-      const jarak = Math.max(Math.hypot(dx, dy), 60);
-      element.style.setProperty("--mata-x", `${(dx / jarak) * 4}px`);
-      element.style.setProperty("--mata-y", `${(dy / jarak) * 3}px`);
+      if (button.current) arahkanMata(button.current, event);
     }
     const cekSandi = () => setTutupMata(document.activeElement?.matches("input[type=password]") ?? false);
     // Saat focusout, elemen berikutnya belum aktif; focusin menyusul jika fokus pindah ke isian lain.

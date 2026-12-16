@@ -21,7 +21,7 @@ export function PanggilKoma() {
 export function SembunyikanKoma() {
   return (
     <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={() => writeStored(KEY, "sembunyi")}>
-      Sembunyikan
+      Sembunyikan Koma
     </Button>
   );
 }

@@ -57,7 +57,7 @@ async function ThesisList() {
           <p className="text-muted-foreground">
             Skripsimu belum terdaftar. Minta admin prodi mendaftarkan judul dan dosen pembimbingmu.
           </p>
-          <KomaHalaman tombol teks="Aku tunggu kertasmu di sini." className="mt-12 border-b pr-2" />
+          <KomaHalaman teks="Aku tunggu kertasmu di sini." className="mt-12 border-b pr-2" />
         </>
       )}
       {theses.map(({ id, judul, status, dosen, versions: [latest], sessions: [nextSession], itemCounts }) => {

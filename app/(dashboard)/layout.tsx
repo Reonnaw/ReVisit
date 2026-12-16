@@ -2,7 +2,8 @@ import { BookOpen, House, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
-import { KomaHalaman } from "@/components/koma/koma-halaman";
+import { TombolKoma } from "@/components/koma/koma-halaman";
+import { KomaPindah } from "@/components/koma/koma-intip";
 import { LogoutButton } from "@/components/logout-button";
 import { MainNav } from "@/components/main-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -65,10 +66,13 @@ async function Shell({ children }: { children: ReactNode }) {
         </div>
         <MainNav role={user.role} />
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 print:p-0">
-        {children}
-        <KomaHalaman tombol className="mt-12 border-b pr-2" />
-      </main>
+      <div className="relative flex-1">
+        <KomaPindah />
+        <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 print:p-0">
+          {children}
+          <TombolKoma />
+        </main>
+      </div>
     </>
   );
 }

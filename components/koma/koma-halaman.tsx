@@ -8,38 +8,37 @@ import { KomaDuduk } from "./koma-art";
 import { PanggilKoma, SembunyikanKoma, useKomaSembunyi } from "./koma-pilihan";
 
 /**
- * Koma kecil sebagai pemanis di ujung halaman, dengan kalimat sesuai halamannya.
- * Selalu di dalam alur halaman, tidak pernah melayang di atas isi.
+ * Koma duduk di dalam alur halaman, dengan kalimat sesuai halamannya. Yang mengintip
+ * dari tepi layar ada di koma-intip.tsx.
  */
 export function KomaHalaman({
   teks,
   besar = false,
-  tombol = false,
   className,
 }: {
   /** Menggantikan kalimat bawaan halaman. */
   teks?: string;
   besar?: boolean;
-  /** Menampilkan tombol sembunyikan dan panggil. */
-  tombol?: boolean;
   className?: string;
 }) {
   const bawaan = kalimatHalaman(usePathname());
   const kalimat = teks ?? bawaan;
   const sembunyi = useKomaSembunyi();
-  if (!kalimat || (sembunyi && !tombol)) return null;
+  if (!kalimat || sembunyi) return null;
 
   return (
     <div className={cn("flex justify-end print:hidden", className)}>
-      {sembunyi ? (
-        <PanggilKoma />
-      ) : (
-        <Koma teks={kalimat} kecil={!besar}>
-          {tombol && <SembunyikanKoma />}
-        </Koma>
-      )}
+      <Koma teks={kalimat} kecil={!besar} />
     </div>
   );
+}
+
+/** Tombol sembunyikan atau panggil Koma di ujung halaman dashboard. */
+export function TombolKoma() {
+  const sembunyi = useKomaSembunyi();
+  // Dashboard mahasiswa punya tombolnya sendiri di samping Koma.
+  if (!kalimatHalaman(usePathname())) return null;
+  return <div className="mt-12 flex justify-end print:hidden">{sembunyi ? <PanggilKoma /> : <SembunyikanKoma />}</div>;
 }
 
 /** Koma mungil yang diam di bilah status editor, supaya tidak mengganggu saat menulis. */
