@@ -21,6 +21,7 @@ import { commentPieces } from "@/lib/revision/highlight";
 import { canClaim } from "@/lib/revision/status";
 import { type Kind, parseObjek, plainText, type Sheet } from "@/lib/skripsi/format";
 import { addComment, claimItem } from "./actions";
+import { CommentEditor } from "./comment-editor";
 
 type Item = {
   id: string;
@@ -226,6 +227,7 @@ export function DraftArticle({
                   nomor={nomorById.get(item.id)!}
                   active={item.id === activeId}
                   canClaimItem={canClaimItems && canClaim(item.status)}
+                  canEditItem={canComment && item.status === "TERBUKA"}
                   anchor
                 />
               ))}
@@ -291,6 +293,7 @@ export function DraftArticle({
                           nomor={nomor}
                           active={item.id === activeId}
                           canClaimItem={canClaimItems && canClaim(item.status)}
+                          canEditItem={canComment && item.status === "TERBUKA"}
                           onShow={() => showInText(item.id)}
                           onHover={setHoverId}
                           compact
@@ -584,6 +587,7 @@ const ParagraphBlock = memo(function ParagraphBlock({
                 nomor={nomorById.get(item.id)!}
                 active={item.id === activeId}
                 canClaimItem={canClaimItems && canClaim(item.status)}
+                canEditItem={canComment && item.status === "TERBUKA"}
               />
             ))}
         </ul>
@@ -633,6 +637,7 @@ function CommentCard({
   nomor,
   active,
   canClaimItem,
+  canEditItem,
   onShow,
   onHover,
   compact,
@@ -643,6 +648,7 @@ function CommentCard({
   nomor: number;
   active: boolean;
   canClaimItem: boolean;
+  canEditItem: boolean;
   onShow?: () => void;
   onHover?: (id: string | null) => void;
   compact?: boolean;
@@ -706,6 +712,7 @@ function CommentCard({
         </Link>
       </div>
       {canClaimItem && <ClaimForm itemId={item.id} />}
+      {canEditItem && <CommentEditor itemId={item.id} komentar={item.komentar} />}
     </li>
   );
 }

@@ -47,6 +47,41 @@ export async function createRevisionItem(
   return { thesisId };
 }
 
+// Hanya catatan yang belum ditanggapi mahasiswa; setelah diklaim, riwayatnya harus tetap utuh.
+const LOCKED_MESSAGE = "Catatan ini sudah ditanggapi mahasiswa, jadi tidak bisa diubah lagi.";
+
+async function requireOwnItem(user: SessionUser, itemId: string) {
+  const item = await prisma.revisionItem.findUnique({
+    where: { id: itemId },
+    select: { thesisId: true, thesis: { select: { dosenId: true } } },
+  });
+  if (!item || user.role !== "DOSEN" || item.thesis.dosenId !== user.id) {
+    throw new UserError("Item revisi tidak ditemukan.");
+  }
+  return { thesisId: item.thesisId };
+}
+
+export async function updateRevisionItem(user: SessionUser, input: { itemId: string; komentar: string }) {
+  const item = await requireOwnItem(user, input.itemId);
+  const { count } = await prisma.revisionItem.updateMany({
+    where: { id: input.itemId, status: "TERBUKA" },
+    data: { komentar: input.komentar },
+  });
+  if (count === 0) throw new UserError(LOCKED_MESSAGE);
+  return item;
+}
+
+export async function deleteRevisionItem(user: SessionUser, input: { itemId: string }) {
+  const item = await requireOwnItem(user, input.itemId);
+  await prisma.$transaction(async (tx) => {
+    await tx.revisionEvent.deleteMany({ where: { itemId: input.itemId, item: { status: "TERBUKA" } } });
+    // Jika mahasiswa mengklaim di saat yang sama, count 0 membatalkan seluruh transaksi.
+    const { count } = await tx.revisionItem.deleteMany({ where: { id: input.itemId, status: "TERBUKA" } });
+    if (count === 0) throw new UserError(LOCKED_MESSAGE);
+  });
+  return item;
+}
+
 export async function claimRevisionItem(user: SessionUser, input: { itemId: string; catatan?: string }) {
   const item = await prisma.revisionItem.findUnique({
     where: { id: input.itemId },

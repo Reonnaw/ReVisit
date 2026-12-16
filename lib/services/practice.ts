@@ -33,7 +33,7 @@ async function latestParagraphs(thesisId: string) {
  * Menyamakan kartu latihan dengan versi terbaru: satu kartu per item revisi, per
  * pertanyaan bank untuk bab yang ada, dan beberapa kartu isian per bab. Kartu
  * dikenali dari sumber dan teks depannya, jadi aman dijalankan berulang. Kartu
- * isian dari teks yang sudah tidak ada dihapus agar tidak menguji kalimat lama.
+ * isian dan kartu revisi yang asalnya sudah diubah atau dihapus ikut dihapus.
  */
 export async function syncCards(thesisId: string) {
   const paragraphs = await latestParagraphs(thesisId);
@@ -90,7 +90,7 @@ export async function syncCards(thesisId: string) {
   const key = (card: { sumber: CardSource; depan: string }) => `${card.sumber}\n${card.depan}`;
   const wanted = new Map(desired.map((card) => [key(card), card]));
   const existingByKey = new Map(existing.map((card) => [key(card), card]));
-  const stale = existing.filter((card) => card.sumber === "ISIAN" && !wanted.has(key(card))).map(({ id }) => id);
+  const stale = existing.filter((card) => card.sumber !== "BANK" && !wanted.has(key(card))).map(({ id }) => id);
 
   await prisma.$transaction(
     async (tx) => {
