@@ -47,7 +47,6 @@ const stack = [
 const roadmap = [
   "Masuk dengan akun kampus (SSO) dan sinkronisasi data dari SIAKAD.",
   "Notifikasi email atau WhatsApp saat ada versi baru, catatan, atau jadwal.",
-  "Kartu bimbingan otomatis dalam format PDF untuk syarat administrasi sidang.",
   "Peran dosen penguji untuk revisi pascasidang.",
 ];
 

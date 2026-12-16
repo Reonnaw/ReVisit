@@ -1,7 +1,7 @@
 import "server-only";
 import type { SessionStatus } from "@/lib/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
-import type { SessionUser } from "./access";
+import { canAccessThesis, type SessionUser } from "./access";
 import { UserError } from "./errors";
 
 const JAKARTA_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" });
@@ -90,6 +90,27 @@ export async function listSessionsForMahasiswa(user: SessionUser) {
     },
   });
   return thesis;
+}
+
+/** Isi kartu bimbingan: identitas skripsi dan bimbingan yang sudah selesai, dari yang paling awal. */
+export async function getGuidanceCard(user: SessionUser, thesisId: string) {
+  const thesis = await prisma.thesis.findUnique({
+    where: { id: thesisId },
+    select: {
+      id: true,
+      judul: true,
+      mahasiswaId: true,
+      dosenId: true,
+      mahasiswa: { select: { nama: true, nimNidn: true } },
+      dosen: { select: { nama: true, nimNidn: true } },
+      sessions: {
+        where: { status: "SELESAI" },
+        orderBy: [{ tanggal: "asc" }, { slotMulai: "asc" }],
+        select: sessionSelect,
+      },
+    },
+  });
+  return thesis && canAccessThesis(user, thesis) ? thesis : null;
 }
 
 export function listSessionsForDosen(user: SessionUser) {

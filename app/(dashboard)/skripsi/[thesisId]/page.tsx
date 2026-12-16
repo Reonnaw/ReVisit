@@ -53,6 +53,12 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
           <dd className="font-medium">{THESIS_STATUS_LABEL[thesis.status]}</dd>
         </div>
       </dl>
+      <Link
+        href={`/skripsi/${thesis.id}/kartu-bimbingan`}
+        className="mt-4 inline-block font-medium text-primary hover:underline"
+      >
+        Kartu bimbingan
+      </Link>
 
       <section className="mt-10">
         <h2 className="font-draft text-xl font-semibold">Item revisi</h2>

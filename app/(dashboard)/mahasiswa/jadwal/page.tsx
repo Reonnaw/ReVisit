@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { SessionActions } from "@/components/session-actions";
 import { SessionStatusBadge } from "@/components/status-badge";
@@ -60,6 +61,14 @@ async function StudentSchedule() {
               </li>
             ))}
           </ul>
+        )}
+        {thesis.sessions.some(({ status }) => status === "SELESAI") && (
+          <Link
+            href={`/skripsi/${thesis.id}/kartu-bimbingan`}
+            className="mt-4 inline-block font-medium text-primary hover:underline"
+          >
+            Cetak kartu bimbingan
+          </Link>
         )}
       </section>
       <RequestForm today={todayInJakarta()} />
