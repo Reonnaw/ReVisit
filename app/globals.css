@@ -228,3 +228,42 @@
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
 }
+
+/* Koma, kucing ReVisit. Matanya digeser komponen Koma; gerak lain hanya jika pengguna tidak meminta reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .koma-mata {
+    translate: var(--mata-x, 0) var(--mata-y, 0);
+    transition: translate 0.12s ease-out;
+  }
+  .koma-ekor {
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+    animation: koma-ekor 3.2s ease-in-out infinite alternate;
+  }
+  .koma-dielus svg {
+    transform-origin: 50% 100%;
+    animation: koma-elus 0.5s ease-in-out 2;
+  }
+  .koma-tidur svg {
+    transform-origin: 50% 100%;
+    animation: koma-napas 3.6s ease-in-out infinite alternate;
+  }
+}
+@keyframes koma-ekor {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 7deg;
+  }
+}
+@keyframes koma-elus {
+  50% {
+    scale: 1.04 0.95;
+  }
+}
+@keyframes koma-napas {
+  to {
+    scale: 1.01 0.97;
+  }
+}

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { GuideLink } from "@/components/guide-link";
+import { KomaDashboard } from "@/components/koma/koma-dashboard";
 import { REVISION_DOT, SessionStatusBadge, StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -10,6 +11,7 @@ import { NewMark } from "@/components/visit-marker";
 import { requireRole } from "@/lib/auth/guard";
 import { nextStepForMahasiswa } from "@/lib/dashboard/next-step";
 import type { RevisionStatus } from "@/lib/generated/prisma/enums";
+import { sapaanKoma } from "@/lib/koma/sapaan";
 import { formatTanggal, formatTanggalSaja, THESIS_STATUS_LABEL } from "@/lib/labels";
 import { listThesesByMahasiswa } from "@/lib/services/thesis";
 
@@ -33,10 +35,21 @@ export default function MahasiswaPage() {
 async function ThesisList() {
   const user = await requireRole("MAHASISWA");
   const theses = await listThesesByMahasiswa(user.id);
+  const [utama] = theses;
 
   return (
     <>
-      <p className="mt-1 mb-6 text-muted-foreground">{user.name && `Halo, ${user.name.split(" ")[0]}. `}Ini keadaan bimbinganmu hari ini.</p>
+      <div className="flex flex-col justify-between gap-x-8 sm:flex-row">
+        <p className="mt-1 mb-6 text-muted-foreground">{user.name && `Halo, ${user.name.split(" ")[0]}. `}Ini keadaan bimbinganmu hari ini.</p>
+        {/* Koma duduk tepat di tepi atas lembar skripsi. */}
+        {utama && (
+          <div className="flex min-h-9 items-end self-end sm:-mt-12 sm:max-w-md sm:pr-6">
+            <KomaDashboard
+              {...sapaanKoma({ status: utama.status, latestNomor: utama.versions[0]?.nomor ?? null, counts: utama.itemCounts })}
+            />
+          </div>
+        )}
+      </div>
       {theses.length === 0 && (
         <p className="text-muted-foreground">
           Skripsimu belum terdaftar. Minta admin prodi mendaftarkan judul dan dosen pembimbingmu.
