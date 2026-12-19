@@ -42,6 +42,12 @@
   --color-warning-background: var(--warning-background);
 
   --color-ink-red: var(--ink-red);
+  --color-cover: var(--cover);
+  --color-foil: var(--foil);
+  --color-stabilo: var(--stabilo);
+  --color-tab-1: var(--tab-1);
+  --color-tab-2: var(--tab-2);
+  --color-tab-3: var(--tab-3);
 
   --color-diff-added: var(--diff-added);
   --color-diff-added-foreground: var(--diff-added-foreground);
@@ -57,7 +63,9 @@
   --radius-xl: var(--radius);
 }
 
-:root {
+/* `.kertas` mengembalikan warna kertas untuk lembar yang diletakkan di atas sampul. */
+:root,
+.kertas {
   --background: #f6f2ea;
   --foreground: #0f172a;
   --card: #fffdf8;
@@ -99,10 +107,20 @@
 
   /* Tinta merah pulpen dosen: coretan, catatan margin, dan stempel. */
   --ink-red: #b42318;
+
+  /* Sampul hardcover skripsi: kain hijau pekat dengan tulisan tinta emas. */
+  --cover: #0f3b38;
+  --foil: #e9c887;
+  --stabilo: #ffe35c;
+  /* Pembatas bab berwarna, satu warna tetap untuk tiap peran. */
+  --tab-1: #f2b84b;
+  --tab-2: #e58a6f;
+  --tab-3: #7fb7a6;
 }
 
 /* Mode gelap: kertas di meja malam hari. Teks di atas warna primer memakai teks gelap agar kontrasnya lolos AA. */
-.dark {
+.dark,
+.dark .kertas {
   color-scheme: dark;
   --background: #171412;
   --foreground: #ede6d9;
@@ -142,6 +160,43 @@
 
   --ink-red: #f87171;
   --paper-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 28px -14px rgb(0 0 0 / 0.7);
+
+  --cover: #0c2b29;
+  --foil: #e2c184;
+  --stabilo: #7a6410;
+  --tab-1: #b98323;
+  --tab-2: #a95a43;
+  --tab-3: #4f8676;
+}
+
+/*
+ * Permukaan sampul. Token warnanya diganti di sini, jadi tombol, tautan, dan logo di
+ * dalamnya ikut menyesuaikan tanpa kelas tambahan. Anyaman tipisnya meniru kain linen.
+ */
+.sampul,
+.dark .sampul {
+  --background: var(--cover);
+  --foreground: #fbf4e4;
+  --muted: rgb(255 255 255 / 0.1);
+  --muted-foreground: #c4d3cc;
+  --primary: var(--foil);
+  --primary-hover: #f5dcab;
+  --primary-foreground: #14302d;
+  --accent: rgb(255 255 255 / 0.12);
+  --accent-foreground: #fbf4e4;
+  --border: rgb(233 200 135 / 0.28);
+  --input: rgb(233 200 135 / 0.4);
+  --ring: var(--foil);
+  --ink-red: #ff9d8a;
+  --koreksi: #b42318;
+  color: var(--foreground);
+  background-color: var(--cover);
+  background-image:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.022) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.07) 0 1px, transparent 1px 3px);
+}
+.kertas {
+  color: var(--foreground);
 }
 
 /* Lembar kertas: sudut siku dan bayangan tipis, pengganti kartu membulat. */
@@ -151,9 +206,51 @@
   box-shadow: var(--paper-shadow);
 }
 
-/* Daftar bergaya tabel skripsi (booktabs): garis tebal di atas dan bawah, tanpa kotak. Pasangkan dengan divide-y. */
+/* Lebar isi halaman; bagian berlatar penuh memakainya di dalam, bukan di luar. */
+@utility wadah {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @variant sm {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Daftar bergaya tabel skripsi (booktabs): garis tebal di atas dan bawah di atas alas kertas. Pasangkan dengan divide-y. */
 @utility ruled {
   border-block: 2px solid color-mix(in oklab, var(--foreground) 80%, transparent);
+  background-color: var(--card);
+}
+
+/* Bingkai ganda tinta emas seperti di sampul skripsi. */
+@utility foil-frame {
+  outline: 1px solid var(--foil);
+  outline-offset: -0.9rem;
+  box-shadow: inset 0 0 0 0.6rem var(--cover), inset 0 0 0 calc(0.6rem + 1px) var(--foil);
+}
+
+/* Goresan stabilo di belakang teks, tidak rata di kedua ujungnya. */
+@utility stabilo {
+  background: linear-gradient(100deg, transparent 0.6%, var(--stabilo) 2.2%, var(--stabilo) 96%, transparent 99%) no-repeat 0 78% / 100% 46%;
+  box-decoration-break: clone;
+  padding-inline: 0.08em;
+}
+
+/* Klip kertas di tepi atas lembar; induknya harus `relative`. */
+@utility klip {
+  &::before {
+    content: "";
+    position: absolute;
+    top: -0.7rem;
+    left: 1.6rem;
+    width: 0.8rem;
+    height: 2.3rem;
+    border: 2px solid color-mix(in oklab, var(--foreground) 45%, var(--card));
+    border-radius: 999px;
+    rotate: 4deg;
+    pointer-events: none;
+  }
 }
 
 /* Seluruh situs bernuansa kertas skripsi; sorotan teks seperti stabilo. */
@@ -178,6 +275,16 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Kotak milimeter blok yang nyaris tak terlihat, supaya latarnya tidak kosong. */
+    background-image:
+      linear-gradient(color-mix(in oklab, var(--border) 38%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklab, var(--border) 38%, transparent) 1px, transparent 1px);
+    background-size: 1.5rem 1.5rem;
+  }
+  @media print {
+    body {
+      background: none;
+    }
   }
   a[href],
   button:not(:disabled),
@@ -227,6 +334,21 @@
 .ink-swoosh path {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
+}
+
+/* Deretan nama file yang berjalan pelan; daftarnya dirender dua kali supaya sambungannya tidak terlihat. */
+@media (prefers-reduced-motion: no-preference) {
+  .berjalan {
+    animation: berjalan 48s linear infinite;
+  }
+  .berjalan:hover {
+    animation-play-state: paused;
+  }
+}
+@keyframes berjalan {
+  to {
+    translate: -50% 0;
+  }
 }
 
 /* Koma, kucing ReVisit. Matanya digeser komponen Koma; gerak lain hanya jika pengguna tidak meminta reduced motion. */

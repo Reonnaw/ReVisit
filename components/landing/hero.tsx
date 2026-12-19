@@ -42,9 +42,17 @@ function Added({ step, children }: { step: number; children: string }) {
 
 function SkripsiPage() {
   return (
-    <figure className="relative mx-auto w-full max-w-[34rem]">
+    <figure className="kertas relative mx-auto w-full max-w-[34rem]">
+      {/* Tumpukan lembar dan pembatas bab di belakang halaman yang sedang dibaca. */}
+      <span aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 rotate-2 bg-[#efe6d4] shadow-lg dark:bg-[#2b2621]" />
+      <span aria-hidden className="absolute inset-0 -translate-x-1 translate-y-2 -rotate-1 bg-[#f7f0e1] shadow-md dark:bg-[#26211c]" />
+      <span aria-hidden className="absolute top-24 -right-5 flex flex-col gap-2">
+        <span className="h-14 w-7 rounded-r-md bg-tab-1 shadow" />
+        <span className="h-14 w-7 rounded-r-md bg-tab-2 shadow" />
+        <span className="h-14 w-7 rounded-r-md bg-tab-3 shadow" />
+      </span>
       <KomaIntip arah="bawah" teks="Halo! Aku Koma." className="right-4 bottom-full sm:right-10 sm:[--k:7.5rem]" />
-      <div className="relative bg-card px-6 pt-8 pb-14 font-skripsi text-[15px] leading-[1.75] shadow-[0_1px_2px_rgb(68_52_20/0.08),0_18px_40px_-18px_rgb(68_52_20/0.35)] sm:px-10 sm:pr-44">
+      <div className="relative bg-card px-6 pt-8 pb-14 font-skripsi text-[15px] leading-[1.75] shadow-[0_30px_60px_-24px_rgb(0_0_0/0.65)] sm:px-10 sm:pr-44">
         {/* Batas area komentar, seperti panel markup di Word. */}
         <span aria-hidden className="absolute inset-y-0 right-40 hidden border-l border-dashed border-border sm:block" />
         <p className="text-right text-sm">23</p>
@@ -84,11 +92,12 @@ function SkripsiPage() {
 
 export function Hero() {
   return (
-    <section className="grid items-center gap-12 pt-10 pb-16 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:pt-16 lg:pb-24">
+    <section className="sampul">
+      <div className="wadah grid items-center gap-14 pt-12 pb-20 lg:grid-cols-[1fr_1.05fr] lg:pt-20 lg:pb-28">
       <div>
-        <h1 className="font-draft text-[2.6rem] leading-[1.08] font-semibold tracking-[-0.02em] sm:text-6xl">
+        <h1 className="font-draft text-[2.9rem] leading-[1.03] font-semibold tracking-[-0.03em] sm:text-[4.4rem]">
           Tinjau yang berubah,{" "}
-          <span className="block italic">
+          <span className="block text-foil italic">
             <Typewriter phrases={PHRASES} />
           </span>
         </h1>
@@ -104,16 +113,20 @@ export function Hero() {
             </Link>
           </Button>
           <Link
-            href="#cara-kerja"
+            href="#coba"
             className="group inline-flex items-center gap-1.5 rounded-sm font-medium underline decoration-border underline-offset-4 outline-none hover:decoration-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            Lihat cara kerjanya
+            Coba ubah satu kalimat
             <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </Link>
         </div>
+        <p className="mt-10 border-t pt-5 text-sm text-muted-foreground">
+          Berangkat dari wawancara tiga alumni: Kedokteran, Akuntansi, dan Teknik Kimia.
+        </p>
       </div>
 
       <SkripsiPage />
+      </div>
     </section>
   );
 }

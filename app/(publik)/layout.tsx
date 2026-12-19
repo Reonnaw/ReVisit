@@ -10,10 +10,10 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
       <SiteHeader />
       <div className="relative flex-1">
         <KomaPindah teks="Cilukba! Ketemu lagi." className="lg:[--k:6rem]" />
-        <main className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">{children}</main>
+        <main className="pb-16">{children}</main>
       </div>
       {/* Duduk tepat di garis atas footer. */}
-      <KomaHalaman className="mx-auto w-full max-w-6xl px-4 sm:px-6" />
+      <KomaHalaman className="wadah" />
       <SiteFooter />
     </div>
   );

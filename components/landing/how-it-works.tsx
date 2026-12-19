@@ -39,7 +39,8 @@ function Status({ status }: { status: RevisionStatus }) {
 
 export function HowItWorks() {
   return (
-    <section id="cara-kerja" aria-labelledby="cara-kerja-judul" className="border-t py-16 sm:py-24">
+    <section id="cara-kerja" aria-labelledby="cara-kerja-judul" className="border-y bg-card">
+      <div className="wadah py-16 sm:py-24">
       <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
         <div className="lg:sticky lg:top-24 lg:self-start">
           <SectionHeading id="cara-kerja-judul" title="Dari draf pertama sampai siap sempro.">
@@ -47,13 +48,13 @@ export function HowItWorks() {
           </SectionHeading>
         </div>
 
-        <ol className="relative border-l border-border pl-8">
+        <ol className="relative border-l-2 border-dashed border-ink-red/50 pl-8">
           {steps.map(({ actor, title, text }, i) => (
             <li key={title} className="relative pb-10 last:pb-0">
-              <span aria-hidden className="absolute top-1.5 -left-[2.4rem] size-3 rounded-full border-2 border-background bg-primary ring-1 ring-primary" />
+              <span aria-hidden className="absolute top-1.5 -left-[2.6rem] size-4 rounded-full border-[3px] border-card bg-ink-red ring-2 ring-ink-red" />
               <Reveal delay={i * 120}>
-                <p className="text-sm font-semibold text-primary">{actor}</p>
-                <h3 className="mt-1 font-draft text-xl font-semibold sm:text-2xl">{title}</h3>
+                <p className="w-fit bg-foreground px-2 py-0.5 text-sm font-semibold text-background">{actor}</p>
+                <h3 className="mt-2 font-draft text-2xl font-semibold sm:text-3xl">{title}</h3>
                 <p className="mt-2 max-w-prose text-muted-foreground">{text}</p>
               </Reveal>
             </li>
@@ -70,6 +71,7 @@ export function HowItWorks() {
           mahasiswa.
         </p>
       </Reveal>
+      </div>
     </section>
   );
 }

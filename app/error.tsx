@@ -9,7 +9,7 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-10">
       <Brand />
-      <h1 className="mt-8 font-draft text-4xl leading-tight font-semibold tracking-[-0.02em]">Terjadi kesalahan</h1>
+      <h1 className="mt-8 font-draft text-4xl leading-tight font-semibold tracking-[-0.02em]"><span className="stabilo">Terjadi kesalahan</span></h1>
       <p className="mt-3 text-muted-foreground">
         Halaman ini gagal dimuat. Perubahan yang sudah tersimpan tidak hilang. Coba muat ulang, atau kembali ke beranda.
       </p>

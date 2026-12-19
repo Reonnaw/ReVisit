@@ -7,7 +7,7 @@ export default function NotFound() {
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-10">
       <Brand />
       <h1 className="mt-8 font-draft text-4xl leading-tight font-semibold tracking-[-0.02em]">
-        Halaman tidak ditemukan
+        <span className="stabilo">Halaman tidak ditemukan</span>
       </h1>
       <p className="mt-3 text-muted-foreground">
         Alamatnya salah, atau kamu tidak punya akses ke halaman ini.

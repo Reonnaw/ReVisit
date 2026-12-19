@@ -1,8 +1,10 @@
+import { RoleTab } from "@/components/role-tab";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
 
 const groups = [
   {
+    peran: "mahasiswa",
     role: "Untuk mahasiswa",
     features: [
       {
@@ -28,8 +30,13 @@ const groups = [
     ],
   },
   {
+    peran: "dosen",
     role: "Untuk dosen",
     features: [
+      {
+        title: "Kabar terbaru",
+        text: "Versi baru dan klaim perbaikan dari semua mahasiswa bimbingan tampil di satu daftar di dashboard.",
+      },
       {
         title: "Perbandingan kata per kata",
         text: "Hanya paragraf yang berubah yang ditampilkan, dengan kata yang dihapus dan ditambahkan disorot warna.",
@@ -49,36 +56,42 @@ const groups = [
     ],
   },
   {
+    peran: "admin",
     role: "Untuk admin prodi",
     features: [
       {
         title: "Kelola akun dan skripsi",
         text: "Buat akun mahasiswa dan dosen, daftarkan skripsi, lalu pasangkan atau ganti dosen pembimbingnya.",
       },
+      {
+        title: "Bank pertanyaan prodi",
+        text: "Rapikan pertanyaan dari semua dosen, supaya bahan latihan mahasiswa tetap terjaga.",
+      },
     ],
   },
-];
+] as const;
 
 export function Features() {
   return (
-    <section id="fitur" aria-labelledby="fitur-judul" className="border-t py-16 sm:py-24">
+    <section id="fitur" aria-labelledby="fitur-judul" className="wadah py-16 sm:py-24">
       <SectionHeading id="fitur-judul" title="Semua yang dibutuhkan satu putaran bimbingan.">
         Dari menulis draf, meninjau perubahan, menjadwalkan pertemuan, sampai
         berlatih menjawab pertanyaan penguji.
       </SectionHeading>
 
-      <div className="mt-12 space-y-12">
-        {groups.map(({ role, features }) => (
-          <Reveal key={role} className="grid gap-6 lg:grid-cols-[14rem_1fr] lg:gap-12">
-            <h3 className="font-draft text-2xl font-semibold">{role}</h3>
-            <dl className="grid gap-x-12 sm:grid-cols-2">
-              {features.map(({ title, text }) => (
-                <div key={title} className="border-t py-5">
-                  <dt className="font-semibold">{title}</dt>
-                  <dd className="mt-1.5 text-muted-foreground">{text}</dd>
-                </div>
-              ))}
-            </dl>
+      <div className="mt-14 grid gap-10">
+        {groups.map(({ peran, role, features }) => (
+          <Reveal key={role}>
+            <RoleTab peran={peran} label={<h3 className="font-draft text-xl font-semibold sm:text-2xl">{role}</h3>}>
+              <dl className="grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+                {features.map(({ title, text }) => (
+                  <div key={title}>
+                    <dt className="font-draft text-xl leading-tight font-semibold">{title}</dt>
+                    <dd className="mt-2 text-muted-foreground">{text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </RoleTab>
           </Reveal>
         ))}
       </div>

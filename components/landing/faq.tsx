@@ -31,10 +31,10 @@ const questions = [
 
 export function Faq() {
   return (
-    <section aria-labelledby="faq-judul" className="border-t py-16 sm:py-24">
+    <section aria-labelledby="faq-judul" className="wadah py-16 sm:py-24">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
         <SectionHeading id="faq-judul" title="Yang sering ditanyakan sebelum mulai." />
-        <div className="ruled divide-y">
+        <div className="ruled divide-y px-5 sm:px-6">
           {questions.map(({ q, a }, i) => (
             <Reveal key={q} delay={i * 80}>
               <details className="group py-4">

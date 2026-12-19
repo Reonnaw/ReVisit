@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Reveal } from "@/components/landing/reveal";
+import { PublicHead } from "@/components/public-head";
+import { RoleTab } from "@/components/role-tab";
 
 export const metadata: Metadata = {
   title: "Panduan",
   description: "Langkah demi langkah memakai ReVisit untuk mahasiswa, dosen pembimbing, dan admin prodi.",
 };
 
-type Guide = { id: string; role: string; intro: string; steps: { title: string; text: string }[] };
+type Guide = { id: "mahasiswa" | "dosen" | "admin"; role: string; intro: string; steps: { title: string; text: string }[] };
 
 const guides: Guide[] = [
   {
@@ -91,10 +93,9 @@ const guides: Guide[] = [
 
 export default function GuidePage() {
   return (
-    <div className="mx-auto max-w-3xl">
-      <header className="py-12 sm:py-16">
-        <h1 className="font-draft text-4xl leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-5xl">Cara memakai ReVisit</h1>
-        <p className="mt-5 text-lg text-muted-foreground">
+    <>
+      <PublicHead title="Cara memakai ReVisit">
+        <p>
           Akun dibuat oleh admin prodi. Setelah <Link href="/masuk" className="font-medium text-primary hover:underline">masuk</Link>,
           kamu langsung diarahkan ke halaman sesuai peranmu. Klik namamu di kanan atas untuk mengganti kata sandi.
         </p>
@@ -103,22 +104,26 @@ export default function GuidePage() {
             <a
               key={id}
               href={`#${id}`}
-              className="rounded-sm border bg-card px-4 py-1.5 text-sm font-medium outline-none hover:border-selected-border hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="rounded-sm border px-4 py-2 text-sm font-medium text-foreground outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {role}
             </a>
           ))}
         </nav>
-      </header>
+      </PublicHead>
+      <div className="wadah grid max-w-4xl gap-14 pt-14">
 
       {guides.map(({ id, role, intro, steps }) => (
-        <section key={id} id={id} aria-labelledby={`${id}-judul`} className="group border-t py-12">
-          <Reveal>
-            <h2 id={`${id}-judul`} className="font-draft text-2xl font-semibold tracking-[-0.01em] decoration-ink-red decoration-2 underline-offset-8 group-target:underline sm:text-3xl">
-              {role}
-            </h2>
-            <p className="mt-2 text-muted-foreground">{intro}</p>
-          </Reveal>
+        <section key={id} id={id} aria-labelledby={`${id}-judul`} className="group scroll-mt-28">
+          <RoleTab
+            peran={id}
+            label={
+              <h2 id={`${id}-judul`} className="font-draft text-2xl font-semibold decoration-2 underline-offset-4 group-target:underline">
+                {role}
+              </h2>
+            }
+          >
+          <p className="font-draft text-xl">{intro}</p>
           {/* Garis putus-putus menyambung nomor langkah seperti alur revisi. */}
           <ol className="mt-8 space-y-6">
             {steps.map(({ title, text }, i) => (
@@ -141,8 +146,10 @@ export default function GuidePage() {
               </li>
             ))}
           </ol>
+          </RoleTab>
         </section>
       ))}
-    </div>
+      </div>
+    </>
   );
 }

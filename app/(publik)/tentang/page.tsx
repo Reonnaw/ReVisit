@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { PublicHead } from "@/components/public-head";
 import { Reveal } from "@/components/landing/reveal";
 
 export const metadata: Metadata = {
@@ -46,14 +47,15 @@ const stack = [
 
 const roadmap = [
   "Masuk dengan akun kampus (SSO) dan sinkronisasi data dari SIAKAD.",
-  "Notifikasi email atau WhatsApp saat ada versi baru, catatan, atau jadwal.",
+  "Dua dosen pembimbing untuk satu skripsi, masing-masing dengan catatannya.",
+  "Notifikasi email atau WhatsApp, melengkapi kabar terbaru yang sudah ada di dashboard.",
   "Peran dosen penguji untuk revisi pascasidang.",
 ];
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <Reveal>
-      <section aria-labelledby={id} className="border-t py-12">
+      <section aria-labelledby={id} className="border-t-2 border-foreground/80 py-12">
         <h2 id={id} className="font-draft text-2xl font-semibold tracking-[-0.01em] sm:text-3xl">
           {title}
         </h2>
@@ -65,17 +67,13 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 export default function AboutPage() {
   return (
-    <article className="mx-auto max-w-3xl">
-      <header className="py-12 sm:py-16">
-        <h1 className="font-draft text-4xl leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-5xl">
-          Bimbingan skripsi yang berpusat pada perubahan.
-        </h1>
-        <p className="mt-5 text-lg text-muted-foreground">
-          ReVisit adalah web bimbingan skripsi untuk mahasiswa, dosen pembimbing,
-          dan admin program studi. Fokusnya satu: membuat setiap putaran revisi
-          cepat ditinjau dan jelas tindak lanjutnya.
-        </p>
-      </header>
+    <article>
+      <PublicHead title="Bimbingan skripsi yang berpusat pada perubahan.">
+        ReVisit adalah web bimbingan skripsi untuk mahasiswa, dosen pembimbing,
+        dan admin program studi. Fokusnya satu: membuat setiap putaran revisi
+        cepat ditinjau dan jelas tindak lanjutnya.
+      </PublicHead>
+      <div className="wadah max-w-4xl pt-12">
 
       <Section id="latar-belakang" title="Latar belakang">
         <div className="space-y-4 text-muted-foreground">
@@ -91,6 +89,12 @@ export default function AboutPage() {
             yang sudah diterima, dan pertemuan bimbingan habis untuk mengulang
             pembahasan yang sama.
           </p>
+          <p>
+            Masalah ini kami temukan lewat wawancara dengan tiga alumni dari
+            Kedokteran dan Akuntansi Universitas Lampung serta Teknik Kimia
+            Institut Teknologi Sepuluh Nopember. Bidangnya jauh berbeda, tetapi
+            kesulitan bimbingannya sama.
+          </p>
         </div>
       </Section>
 
@@ -100,7 +104,7 @@ export default function AboutPage() {
           Technology</em> dengan subtema <strong className="text-foreground">Pendidikan dan Literasi</strong>.
           Teknologi pembanding teks dipakai untuk memperkuat literasi akademik:
           mahasiswa belajar dari umpan balik yang tercatat per paragraf, dosen
-          membimbing lebih banyak mahasiswa dengan waktu yang sama, dan proses
+          memakai waktu bimbingan untuk menilai isi, dan proses
           revisi terdokumentasi dari versi pertama sampai ACC.
         </p>
       </Section>
@@ -117,7 +121,7 @@ export default function AboutPage() {
       </Section>
 
       <Section id="pengguna" title="Target pengguna">
-        <dl className="ruled divide-y">
+        <dl className="ruled divide-y px-5 sm:px-6">
           {audiences.map(({ title, text }) => (
             <div key={title} className="py-4">
               <dt className="font-semibold">{title}</dt>
@@ -161,6 +165,7 @@ export default function AboutPage() {
           ))}
         </ul>
       </Section>
+      </div>
     </article>
   );
 }

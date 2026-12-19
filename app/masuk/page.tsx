@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Brand } from "@/components/brand";
+import { Brand, LogoMark } from "@/components/brand";
 import { KomaHalaman } from "@/components/koma/koma-halaman";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Card, CardContent } from "@/components/ui/card";
+import { isDemoMode } from "@/lib/demo";
+import { DemoForm } from "./demo-form";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Masuk" };
@@ -16,8 +18,8 @@ export default function LoginPage() {
           <Brand />
           <ThemeToggle />
         </div>
-        <h1 className="mt-8 font-draft text-4xl leading-tight font-semibold tracking-[-0.02em]">
-          Masuk ke akunmu
+        <h1 className="mt-8 font-draft text-5xl leading-tight font-semibold tracking-[-0.025em]">
+          <span className="stabilo">Masuk ke akunmu</span>
         </h1>
         <p className="mt-3 mb-6 text-muted-foreground">
           Akun dibuat oleh admin prodi. Hubungi admin jika belum punya.
@@ -28,6 +30,7 @@ export default function LoginPage() {
             <LoginForm />
           </CardContent>
         </Card>
+        {isDemoMode() && <DemoForm />}
         <Link
           href="/panduan"
           className="mt-6 inline-block rounded-sm text-sm text-muted-foreground underline decoration-border underline-offset-4 outline-none hover:text-foreground hover:decoration-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -36,21 +39,18 @@ export default function LoginPage() {
         </Link>
       </div>
 
-      {/* Hiasan: selembar halaman skripsi dengan catatan dosen, sama seperti di beranda. */}
-      <figure aria-hidden className="relative mx-auto hidden w-full max-w-sm -rotate-1 lg:block">
-        <div className="bg-card px-8 pt-8 pb-12 font-skripsi text-[15px] leading-[1.75] shadow-[0_1px_2px_rgb(68_52_20/0.08),0_18px_40px_-18px_rgb(68_52_20/0.35)]">
-          <p className="text-right text-sm">1</p>
-          <p className="text-center font-bold">BAB I</p>
-          <p className="text-center font-bold">PENDAHULUAN</p>
-          <p className="mt-5 font-bold">1.1 Latar Belakang</p>
-          <p className="text-justify indent-8">
-            Bimbingan skripsi <del className="text-ink-red decoration-ink-red decoration-2">sering</del>{" "}
-            <ins className="text-primary decoration-primary decoration-2 underline-offset-3">kini</ins> berjalan
-            lebih cepat ketika dosen cukup meninjau bagian yang berubah.
+      {/* Hiasan: sampul hardcover skripsi. */}
+      <figure aria-hidden className="relative mx-auto hidden aspect-[3/4] w-full max-w-md lg:block">
+        <span className="absolute inset-y-2 left-4 -right-2.5 bg-[repeating-linear-gradient(90deg,#fffaf0_0_1px,#d9ccb3_1px_3px)]" />
+        <div className="sampul absolute inset-0 flex flex-col items-center rounded-r-md px-12 py-16 text-center foil-frame shadow-[0_40px_70px_-30px_rgb(15_59_56/0.9)]">
+          <p className="text-lg font-semibold tracking-[0.3em] text-foil">SKRIPSI</p>
+          <p className="mt-10 font-draft text-3xl leading-tight font-semibold text-balance">
+            Dari <span className="ink-strike text-muted-foreground">draf pertama</span>{" "}
+            <span className="text-foil italic">versi ke sekian</span> sampai ACC
           </p>
-          <p className="mt-6 font-draft text-sm leading-snug text-ink-red italic">
-            Bagus, lanjutkan ke 1.2.
-          </p>
+          <LogoMark className="my-auto size-24 text-foil" />
+          <p className="text-sm text-muted-foreground">Diajukan sedikit demi sedikit,</p>
+          <p className="text-sm text-muted-foreground">direvisi sampai selesai.</p>
         </div>
       </figure>
     </main>

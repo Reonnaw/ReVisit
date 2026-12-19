@@ -17,7 +17,7 @@ export function LogoMark({ className }: { className?: string }) {
     >
       <rect width="32" height="32" rx="7" fill="currentColor" />
       <path d="M8 10.5h16M8 17h6m4 0h6" className="stroke-background" strokeWidth={3} />
-      <path d="M12.5 25 16 19.5l3.5 5.5" stroke="#fca5a5" strokeWidth={2.75} />
+      <path d="M12.5 25 16 19.5l3.5 5.5" stroke="var(--koreksi, #fca5a5)" strokeWidth={2.75} />
     </svg>
   );
 }

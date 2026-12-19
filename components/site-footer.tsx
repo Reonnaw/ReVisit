@@ -10,7 +10,7 @@ const links = [
 /** Footer halaman publik. */
 export function SiteFooter() {
   return (
-    <footer className="border-t bg-muted">
+    <footer className="sampul">
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:grid-cols-[1.5fr_1fr] sm:px-6">
         <div>
           <Brand />
@@ -33,7 +33,7 @@ export function SiteFooter() {
       </div>
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <p className="border-t py-5 text-xs text-muted-foreground">
-          Dibuat untuk IT Competition 2026, subtema Pendidikan dan Literasi.
+          Karya tim Puding Ngawi Barat, Universitas Negeri Surabaya, untuk IT Competition 2026 subtema Pendidikan dan Literasi.
         </p>
       </div>
     </footer>
