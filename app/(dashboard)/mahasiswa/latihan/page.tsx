@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageHead } from "@/components/page-head";
 import { requireRole } from "@/lib/auth/guard";
 import type { CardSource } from "@/lib/generated/prisma/enums";
 import { CARD_SOURCE_LABEL } from "@/lib/labels";
@@ -20,8 +21,8 @@ const BOX_HINT: Record<number, string> = {
 export default function PracticePage() {
   return (
     <>
-      <h1 className="font-draft text-3xl font-semibold tracking-[-0.02em]">Latihan sempro</h1>
-      <Suspense fallback={<p className="mt-6 text-muted-foreground">Memuat kartu latihan...</p>}>
+      <PageHead title="Latihan sempro">Pertanyaan penguji dari skripsimu sendiri. Yang belum lancar muncul lebih sering.</PageHead>
+      <Suspense fallback={<p className="text-muted-foreground">Memuat kartu latihan...</p>}>
         <Practice />
       </Suspense>
     </>
@@ -34,15 +35,15 @@ async function Practice() {
 
   if (!overview) {
     return (
-      <p className="mt-6 text-muted-foreground">
+      <p className="text-muted-foreground">
         Skripsimu belum terdaftar. Minta admin prodi mendaftarkan judul dan dosen pembimbingmu.
       </p>
     );
   }
   if (overview.thesis.status === "BIMBINGAN") {
     return (
-      <div className="mt-6 max-w-prose sheet p-5">
-        <h2 className="font-draft text-lg font-semibold">Latihan terbuka setelah ACC sempro</h2>
+      <div className="relative max-w-prose sheet klip px-6 pt-8 pb-6">
+        <h2 className="font-draft text-2xl font-semibold">Latihan terbuka setelah ACC sempro</h2>
         <p className="mt-2 text-muted-foreground">
           Begitu pembimbing memberi ACC, komentar revisi, bank pertanyaan prodi, dan kalimat penting dari skripsimu menjadi
           kartu tanya jawab. Kartu yang sudah kamu kuasai muncul lebih jarang.
@@ -55,7 +56,7 @@ async function Practice() {
   const sources = Object.entries(overview.sources) as [CardSource, number][];
 
   return (
-    <div className="mt-6 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div>
         <p className="mb-4 max-w-prose text-muted-foreground">
           {overview.due > 0
@@ -70,7 +71,7 @@ async function Practice() {
 
       <aside className="grid gap-8">
         <section aria-labelledby="kotak-heading">
-          <h2 id="kotak-heading" className="font-draft text-lg font-semibold">
+          <h2 id="kotak-heading" className="font-draft text-2xl font-semibold">
             Kotak kartu
           </h2>
           <dl className="mt-3 grid gap-2">
@@ -97,7 +98,7 @@ async function Practice() {
 
         {overview.aiEnabled && (
           <section aria-labelledby="ai-heading">
-            <h2 id="ai-heading" className="font-draft text-lg font-semibold">
+            <h2 id="ai-heading" className="font-draft text-2xl font-semibold">
               Pertanyaan dari isi bab
             </h2>
             <p className="mt-1 mb-3 text-sm text-muted-foreground">

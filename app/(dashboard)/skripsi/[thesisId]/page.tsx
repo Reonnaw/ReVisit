@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/guard";
 import { formatWaktu, THESIS_STATUS_LABEL, VERSION_SOURCE_LABEL } from "@/lib/labels";
 import { getThesisDetail } from "@/lib/services/thesis";
+import { PageHead } from "@/components/page-head";
 import { StatusBadge } from "@/components/status-badge";
 import type { RevisionStatus } from "@/lib/generated/prisma/enums";
 import { buttonVariants } from "@/components/ui/button";
@@ -36,8 +37,8 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
 
   return (
     <>
-      <h1 className="font-draft text-3xl font-semibold tracking-[-0.02em] text-balance">{thesis.judul}</h1>
-      <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+      <PageHead title={thesis.judul} polos />
+      <dl className="grid gap-4 sheet p-5 sm:grid-cols-3">
         <div>
           <dt className="text-sm text-muted-foreground">Mahasiswa</dt>
           <dd className="font-medium">
@@ -61,7 +62,7 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
       </Link>
 
       <section className="mt-10">
-        <h2 className="font-draft text-xl font-semibold">Item revisi</h2>
+        <h2 className="font-draft text-2xl font-semibold">Item revisi</h2>
         {Object.keys(thesis.itemCounts).length === 0 ? (
           <p className="mt-1 text-muted-foreground">
             Belum ada komentar dosen. Komentar muncul di bawah paragrafnya pada versi terbaru.
@@ -100,7 +101,7 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
 
       {isDosen && (
         <section className="mt-10">
-          <h2 className="mb-1 font-draft text-xl font-semibold">ACC</h2>
+          <h2 className="mb-1 font-draft text-2xl font-semibold">ACC</h2>
           <p className="mb-4 text-muted-foreground">
             Setelah ACC sempro, komentar revisi dan isi skripsi menjadi kartu latihan tanya jawab mahasiswa.
           </p>
@@ -110,7 +111,7 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
 
       {isOwner && (
         <section className="mt-10">
-          <h2 className="font-draft text-xl font-semibold">Kirim draf baru</h2>
+          <h2 className="font-draft text-2xl font-semibold">Kirim draf baru</h2>
           <p className="mt-1 mb-4 text-muted-foreground">
             Tulis langsung di browser mulai dari versi terakhir, atau impor file Word. Keduanya menjadi versi baru.
             Naskah dari editor diunduh sebagai file Word berformat skripsi: A4, margin 4-4-3-3 cm, Times New
@@ -125,7 +126,7 @@ async function ThesisDetail({ params }: Pick<PageProps<"/skripsi/[thesisId]">, "
       )}
 
       <section className="mt-10">
-        <h2 className="mb-4 font-draft text-xl font-semibold">Riwayat versi</h2>
+        <h2 className="mb-4 font-draft text-2xl font-semibold">Riwayat versi</h2>
         {thesis.versions.length === 0 ? (
           <p className="text-muted-foreground">
             {isOwner

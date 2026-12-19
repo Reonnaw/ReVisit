@@ -537,7 +537,7 @@ function Editor({ thesisId, cover, baseNomor, paragraphs }: Props) {
 
   return (
     <div className="flex h-dvh flex-col bg-muted">
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b bg-card px-3 py-2 sm:px-4">
+      <header className="sampul flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-4">
         <Link
           href={`/skripsi/${thesisId}`}
           aria-label="Kembali ke detail skripsi"

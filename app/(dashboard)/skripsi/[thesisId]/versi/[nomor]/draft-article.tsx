@@ -212,7 +212,7 @@ export function DraftArticle({
         {entries.length > 0 && <div className="mx-auto mb-6 max-w-[21cm] sheet p-4 xl:hidden">{summary}</div>}
         {orphanItems.length > 0 && (
           <section aria-labelledby="orphan-heading" className="mx-auto mb-8 max-w-[21cm]">
-            <h2 id="orphan-heading" className="font-draft text-lg font-semibold">
+            <h2 id="orphan-heading" className="font-draft text-2xl font-semibold">
               Komentar pada paragraf yang sudah dihapus
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">

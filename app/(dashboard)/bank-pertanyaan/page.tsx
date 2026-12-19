@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageHead } from "@/components/page-head";
 import { requireRole } from "@/lib/auth/guard";
 import { babLabel, groupByBab } from "@/lib/labels";
 import { listQuestions } from "@/lib/services/question";
@@ -10,11 +11,10 @@ export const metadata: Metadata = { title: "Bank pertanyaan" };
 export default function QuestionBankPage() {
   return (
     <>
-      <h1 className="font-draft text-3xl font-semibold tracking-[-0.02em]">Bank pertanyaan</h1>
-      <p className="mt-2 mb-6 max-w-prose text-muted-foreground">
+      <PageHead title="Bank pertanyaan">
         Pertanyaan per bab yang sering muncul saat sempro. Setelah ACC sempro, setiap pertanyaan menjadi kartu latihan
         mahasiswa untuk bab yang ada di skripsinya, dipasangkan dengan paragraf yang paling berkaitan.
-      </p>
+      </PageHead>
       <Suspense fallback={<p className="text-muted-foreground">Memuat pertanyaan...</p>}>
         <QuestionBank />
       </Suspense>
@@ -34,7 +34,7 @@ async function QuestionBank() {
         <div className="grid gap-8">
           {groupByBab(questions).map(({ bab, items }) => (
             <section key={bab}>
-              <h2 className="mb-3 font-draft text-lg font-semibold">{babLabel(bab)}</h2>
+              <h2 className="mb-3 font-draft text-2xl font-semibold">{babLabel(bab)}</h2>
               <ul className="ruled divide-y">
                 {items.map(({ id, pertanyaan, dibuatOleh }) => (
                   <li key={id} className="flex items-start justify-between gap-4 p-4">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { PageHead } from "@/components/page-head";
 import { requireRole } from "@/lib/auth/guard";
 import { THESIS_STATUS_LABEL } from "@/lib/labels";
 import { listAllTheses } from "@/lib/services/thesis";
@@ -14,7 +15,7 @@ type Props = Pick<PageProps<"/admin/skripsi">, "searchParams">;
 export default function AdminThesisPage({ searchParams }: Props) {
   return (
     <>
-      <h1 className="mb-6 font-draft text-3xl font-semibold tracking-[-0.02em]">Skripsi</h1>
+      <PageHead title="Skripsi">Satu mahasiswa satu judul, masing-masing dengan dosen pembimbingnya.</PageHead>
       <Suspense fallback={<p className="text-muted-foreground">Memuat daftar skripsi...</p>}>
         <ThesisAdmin searchParams={searchParams} />
       </Suspense>

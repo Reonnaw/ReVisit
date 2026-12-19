@@ -2,9 +2,11 @@ import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ActivityList } from "@/components/activity-list";
 import { GuideLink } from "@/components/guide-link";
 import { KomaDashboard } from "@/components/koma/koma-dashboard";
 import { KomaHalaman } from "@/components/koma/koma-halaman";
+import { PageHead } from "@/components/page-head";
 import { REVISION_DOT, SessionStatusBadge, StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -24,8 +26,8 @@ const PROGRESS_ORDER: RevisionStatus[] = ["DITERIMA", "DIKLAIM", "TERBUKA", "DIT
 export default function MahasiswaPage() {
   return (
     <>
-      <h1 className="font-draft text-3xl font-semibold tracking-[-0.02em]">Skripsiku</h1>
-      <Suspense fallback={<p className="mt-6 text-muted-foreground">Memuat skripsimu...</p>}>
+      <PageHead title="Skripsiku" />
+      <Suspense fallback={<p className="text-muted-foreground">Memuat skripsimu...</p>}>
         <ThesisList />
       </Suspense>
       <GuideLink href="/panduan#mahasiswa" />
@@ -44,7 +46,7 @@ async function ThesisList() {
         <p className="mt-1 mb-6 text-muted-foreground">{user.name && `Halo, ${user.name.split(" ")[0]}. `}Ini keadaan bimbinganmu hari ini.</p>
         {/* Koma duduk tepat di tepi atas lembar skripsi. */}
         {utama && (
-          <div className="flex min-h-9 items-end self-end sm:-mt-12 sm:max-w-md sm:pr-6">
+          <div className="flex min-h-9 items-end self-end sm:max-w-md sm:pr-6">
             <KomaDashboard
               bisaMain={utama.versions.length > 0}
               {...sapaanKoma({ status: utama.status, latestNomor: utama.versions[0]?.nomor ?? null, counts: utama.itemCounts })}
@@ -60,6 +62,8 @@ async function ThesisList() {
           <KomaHalaman teks="Aku tunggu kertasmu di sini." className="mt-12 border-b pr-2" />
         </>
       )}
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="grid gap-10">
       {theses.map(({ id, judul, status, dosen, versions: [latest], sessions: [nextSession], itemCounts }) => {
         const step = nextStepForMahasiswa({ thesisId: id, status, latestNomor: latest?.nomor ?? null, counts: itemCounts });
         const total = Object.values(itemCounts).reduce((sum, count) => sum + count, 0);
@@ -70,7 +74,7 @@ async function ThesisList() {
               {kabarDosen && (
                 <NewMark userId={user.id} thesisId={id} at={kabarDosen.getTime()} label="Ada tanggapan baru dari dosen" />
               )}
-              <h2 className="font-draft text-xl font-semibold text-balance">
+              <h2 className="font-draft text-2xl leading-tight font-semibold text-balance sm:text-3xl">
                 <Link href={`/skripsi/${id}`} className="hover:text-primary hover:underline">
                   {judul}
                 </Link>
@@ -166,6 +170,9 @@ async function ThesisList() {
           </Card>
         );
       })}
+      </div>
+      {utama && <ActivityList user={user} />}
+      </div>
     </>
   );
 }

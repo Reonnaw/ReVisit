@@ -41,7 +41,7 @@ export function ThesisForm({
   if (!thesis && (mahasiswa.length === 0 || dosen.length === 0)) {
     return (
       <div className="sheet p-5 text-sm">
-        <h2 className="font-draft text-lg font-semibold">Daftarkan skripsi</h2>
+        <h2 className="font-draft text-2xl font-semibold">Daftarkan skripsi</h2>
         <p className="mt-2 text-muted-foreground">
           {mahasiswa.length === 0
             ? "Semua mahasiswa sudah punya skripsi. Tambah akun mahasiswa di halaman Pengguna."
@@ -53,7 +53,7 @@ export function ThesisForm({
 
   return (
     <form id="form-skripsi" action={action} className="grid scroll-mt-28 gap-4 sheet p-5">
-      <h2 className="font-draft text-lg font-semibold">
+      <h2 className="font-draft text-2xl font-semibold">
         {thesis ? `Ubah skripsi ${thesis.mahasiswa.nama}` : "Daftarkan skripsi"}
       </h2>
       <div className="grid gap-2">

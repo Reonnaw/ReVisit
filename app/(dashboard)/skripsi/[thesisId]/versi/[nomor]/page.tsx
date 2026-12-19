@@ -1,9 +1,10 @@
-import { ArrowLeft, Download, GitCompareArrows, PenLine } from "lucide-react";
+import { Download, GitCompareArrows, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { cn } from "cn";
+import { PageHead } from "@/components/page-head";
 import { requireUser } from "@/lib/auth/guard";
 import { formatWaktu, VERSION_SOURCE_LABEL } from "@/lib/labels";
 import { getVersionForViewer } from "@/lib/services/thesis";
@@ -39,17 +40,8 @@ async function Viewer({ params }: Props) {
 
   return (
     <>
-      <Link
-        href={`/skripsi/${thesis.id}`}
-        className="inline-flex items-center gap-2 rounded-md text-sm font-medium text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-      >
-        <ArrowLeft aria-hidden className="size-4" />
-        Kembali ke detail skripsi
-      </Link>
-
-      <header className="mt-4 border-b pb-6">
-        <h1 className="font-draft text-3xl font-semibold tracking-[-0.02em]">Versi {version.nomor}</h1>
-        <p className="mt-1 text-muted-foreground">
+      <PageHead title={`Versi ${version.nomor}`} back={{ href: `/skripsi/${thesis.id}`, label: "Kembali ke detail skripsi" }}>
+        <p>
           {VERSION_SOURCE_LABEL[version.sumber]}, {formatWaktu(version.uploadedAt)}
         </p>
         {version.catatanMahasiswa && (
@@ -97,7 +89,7 @@ async function Viewer({ params }: Props) {
             Ini bukan versi terbaru. Komentar hanya bisa diberikan pada versi terbaru.
           </p>
         )}
-      </header>
+      </PageHead>
 
       {canComment && (
         <p className="mt-6 text-sm text-muted-foreground">

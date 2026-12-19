@@ -41,7 +41,7 @@ export function UserForm({ user }: { user?: Omit<Values, "password"> & { id: str
 
   return (
     <form id="form-akun" action={action} className="grid scroll-mt-28 gap-4 sheet p-5">
-      <h2 className="font-draft text-lg font-semibold">{user ? `Ubah akun ${user.nama}` : "Tambah akun"}</h2>
+      <h2 className="font-draft text-2xl font-semibold">{user ? `Ubah akun ${user.nama}` : "Tambah akun"}</h2>
       <div className="grid gap-2">
         <Label htmlFor="nama">Nama lengkap</Label>
         <Input id="nama" name="nama" required maxLength={100} defaultValue={shown?.nama} />

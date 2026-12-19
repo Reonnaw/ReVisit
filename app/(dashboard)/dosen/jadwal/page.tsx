@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { PageHead } from "@/components/page-head";
 import { SessionActions } from "@/components/session-actions";
 import { SessionStatusBadge } from "@/components/status-badge";
 import { requireRole } from "@/lib/auth/guard";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Jadwal bimbingan" };
 export default function LecturerSchedulePage() {
   return (
     <>
-      <h1 className="mb-6 font-draft text-3xl font-semibold tracking-[-0.02em]">Jadwal bimbingan</h1>
+      <PageHead title="Jadwal bimbingan">Setujui pengajuan mahasiswa, lalu tutup pertemuan dengan ringkasan.</PageHead>
       <Suspense fallback={<p className="text-muted-foreground">Memuat jadwal...</p>}>
         <LecturerSchedule />
       </Suspense>
@@ -56,7 +57,7 @@ async function LecturerSchedule() {
     <div className="grid gap-10">
       {groups.map(({ title, empty, items }) => (
         <section key={title} aria-label={title}>
-          <h2 className="mb-3 font-draft text-lg font-semibold">
+          <h2 className="mb-3 font-draft text-2xl font-semibold">
             {title} <span className="font-normal text-muted-foreground tabular-nums">({items.length})</span>
           </h2>
           {items.length === 0 ? (

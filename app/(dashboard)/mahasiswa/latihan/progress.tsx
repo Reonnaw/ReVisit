@@ -13,7 +13,7 @@ export function PracticeProgress({ babs, terlemah }: ReturnType<typeof practiceP
 
   return (
     <section aria-labelledby="perkembangan-heading" className="mt-10">
-      <h2 id="perkembangan-heading" className="font-draft text-lg font-semibold">
+      <h2 id="perkembangan-heading" className="font-draft text-2xl font-semibold">
         Perkembangan per bab
       </h2>
       <p className="mt-1 text-muted-foreground">
@@ -29,7 +29,7 @@ export function PracticeProgress({ babs, terlemah }: ReturnType<typeof practiceP
           </li>
         ))}
       </ul>
-      <ul className="mt-3 ruled divide-y">
+      <ul className="mt-3 ruled divide-y px-4">
         {babs.map((entry) => (
           <li key={entry.bab} className="grid gap-2 py-3 sm:grid-cols-[5rem_1fr_11rem] sm:items-center sm:gap-5">
             <p className="font-medium">{babLabel(entry.bab)}</p>

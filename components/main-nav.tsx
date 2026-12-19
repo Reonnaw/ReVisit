@@ -27,16 +27,17 @@ export function MainNav({ role }: { role: Role }) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Menu utama" className="mx-auto w-full max-w-6xl overflow-x-auto px-2 sm:px-4">
-      <ul className="flex">
+    <nav aria-label="Menu utama" className="mx-auto w-full max-w-6xl overflow-x-auto px-4 pt-1 sm:px-6">
+      <ul className="flex gap-1.5">
         {NAV_ITEMS[role].map(({ label, href }) => (
           <li key={label} className="shrink-0">
             <Link
               href={href}
               aria-current={pathname === href ? "page" : undefined}
               className={cn(
-                "block border-b-2 border-transparent px-3 py-3 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:bg-accent",
-                pathname === href && "border-primary text-primary hover:text-primary",
+                // Seperti pembatas bab: yang aktif menyambung ke kertas di bawahnya.
+                "block rounded-t-md bg-muted px-4 py-2.5 text-sm font-medium text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:ring-inset",
+                pathname === href && "kertas bg-background font-semibold text-foreground shadow-[inset_0_3px_0_var(--foil)] hover:bg-background",
               )}
             >
               {label}

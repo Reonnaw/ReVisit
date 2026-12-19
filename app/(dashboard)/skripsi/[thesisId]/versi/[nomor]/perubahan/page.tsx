@@ -1,8 +1,9 @@
-import { ArrowLeft, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { PageHead } from "@/components/page-head";
 import { ChangeList } from "@/components/change-list";
 import { DiffText } from "@/components/diff-text";
 import { requireUser } from "@/lib/auth/guard";
@@ -36,20 +37,11 @@ async function Changes({ params }: Props) {
 
   return (
     <>
-      <Link
-        href={`/skripsi/${thesis.id}/versi/${version.nomor}`}
-        className="inline-flex items-center gap-2 rounded-md text-sm font-medium text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      <PageHead
+        title={`Perubahan versi ${version.nomor}${rows ? ` dari versi ${version.nomor - 1}` : ""}`}
+        back={{ href: `/skripsi/${thesis.id}/versi/${version.nomor}`, label: `Baca versi ${version.nomor} utuh` }}
       >
-        <ArrowLeft aria-hidden className="size-4" />
-        Baca versi {version.nomor} utuh
-      </Link>
-
-      <header className="mt-4 border-b pb-6">
-        <h1 className="font-draft text-3xl font-semibold tracking-[-0.02em]">
-          Perubahan versi {version.nomor}
-          {rows && <span className="font-normal text-muted-foreground"> dari versi {version.nomor - 1}</span>}
-        </h1>
-        <p className="mt-1 text-muted-foreground">
+        <p>
           {VERSION_SOURCE_LABEL[version.sumber]}, {formatWaktu(version.uploadedAt)}
         </p>
         {version.catatanMahasiswa && (
@@ -57,11 +49,11 @@ async function Changes({ params }: Props) {
             <span className="font-semibold">Catatan mahasiswa:</span> {version.catatanMahasiswa}
           </p>
         )}
-      </header>
+      </PageHead>
 
       {claimed.length > 0 && (
         <section aria-labelledby="klaim-heading" className="mt-8">
-          <h2 id="klaim-heading" className="font-draft text-xl font-semibold">
+          <h2 id="klaim-heading" className="font-draft text-2xl font-semibold">
             Klaim perbaikan yang menunggu tinjauan ({claimed.length})
           </h2>
           <p className="mt-1 text-muted-foreground">
@@ -117,7 +109,7 @@ async function Changes({ params }: Props) {
       )}
 
       <section aria-labelledby="isi-heading" className="mt-10">
-        <h2 id="isi-heading" className="font-draft text-xl font-semibold">
+        <h2 id="isi-heading" className="font-draft text-2xl font-semibold">
           Perubahan isi
         </h2>
         {!rows || !counts ? (

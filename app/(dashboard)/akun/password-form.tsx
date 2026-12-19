@@ -24,7 +24,7 @@ export function PasswordForm() {
 
   return (
     <form action={action} className="grid gap-4 sheet p-5">
-      <h2 className="font-draft text-lg font-semibold">Ganti kata sandi</h2>
+      <h2 className="font-draft text-2xl font-semibold">Ganti kata sandi</h2>
       {FIELDS.map(({ name, label, autoComplete }) => (
         <div key={name} className="grid gap-2">
           <Label htmlFor={name}>{label}</Label>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageHead } from "@/components/page-head";
 import { requireUser } from "@/lib/auth/guard";
 import { ROLE_LABEL } from "@/lib/auth/roles";
 import { PasswordForm } from "./password-form";
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "Akun" };
 export default function AccountPage() {
   return (
     <>
-      <h1 className="mb-6 font-draft text-3xl font-semibold tracking-[-0.02em]">Akun</h1>
+      <PageHead title="Akun">Data dirimu di ReVisit dan kata sandi untuk masuk.</PageHead>
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Suspense fallback={<p className="text-muted-foreground">Memuat akunmu...</p>}>
           <Profile />

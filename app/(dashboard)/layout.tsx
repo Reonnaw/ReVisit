@@ -31,7 +31,7 @@ async function Shell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur supports-backdrop-filter:bg-background/70 print:hidden">
+      <header className="sampul sticky top-0 z-40 print:hidden">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 pt-3 sm:px-6">
           <Brand href={ROLE_HOME[user.role]} />
           <div className="flex min-w-0 items-center gap-1 sm:gap-3">
@@ -66,7 +66,7 @@ async function Shell({ children }: { children: ReactNode }) {
         </div>
         <MainNav role={user.role} />
       </header>
-      <div className="relative flex-1">
+      <div className="relative flex-1 overflow-x-clip">
         <KomaPindah />
         <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 print:p-0">
           {children}

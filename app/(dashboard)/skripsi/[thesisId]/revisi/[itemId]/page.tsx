@@ -1,8 +1,8 @@
-import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { PageHead } from "@/components/page-head";
 import { StatusBadge } from "@/components/status-badge";
 import { requireUser } from "@/lib/auth/guard";
 import { babLabel, formatWaktu, REVISION_ACTION_LABEL } from "@/lib/labels";
@@ -34,17 +34,8 @@ async function ItemHistory({ params }: Props) {
 
   return (
     <>
-      <Link
-        href={`/skripsi/${thesisId}`}
-        className="inline-flex items-center gap-2 rounded-md text-sm font-medium text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-      >
-        <ArrowLeft aria-hidden className="size-4" />
-        Kembali ke detail skripsi
-      </Link>
-
-      <header className="mt-4 border-b pb-6">
-        <h1 className="font-draft text-3xl font-semibold tracking-[-0.02em]">Riwayat item revisi</h1>
-        <p className="mt-1 text-muted-foreground">
+      <PageHead title="Riwayat item revisi" back={{ href: `/skripsi/${thesisId}`, label: "Kembali ke detail skripsi" }}>
+        <p>
           {babLabel(paragraph.bab)}, komentar dari versi {item.versiDibuat}
         </p>
         <StatusBadge status={item.status} className="mt-3" />
@@ -52,10 +43,10 @@ async function ItemHistory({ params }: Props) {
         <p className="mt-1 text-sm text-muted-foreground">
           Kutipan: <q>{item.kutipan}</q>
         </p>
-      </header>
+      </PageHead>
 
       <section aria-labelledby="paragraf-heading" className="mt-8">
-        <h2 id="paragraf-heading" className="font-draft text-xl font-semibold">
+        <h2 id="paragraf-heading" className="font-draft text-2xl font-semibold">
           {item.orphan ? `Paragraf terakhir sebelum dihapus (versi ${paragraph.version.nomor})` : "Paragraf sekarang"}
         </h2>
         {objek ? (
@@ -78,7 +69,7 @@ async function ItemHistory({ params }: Props) {
       </section>
 
       <section aria-labelledby="riwayat-heading" className="mt-10">
-        <h2 id="riwayat-heading" className="font-draft text-xl font-semibold">
+        <h2 id="riwayat-heading" className="font-draft text-2xl font-semibold">
           Riwayat
         </h2>
         <ol className="mt-4 grid gap-6 border-l-2 pl-6">

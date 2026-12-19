@@ -25,7 +25,7 @@ export function RequestForm({ today }: { today: string }) {
 
   return (
     <form action={action} className="grid gap-4 sheet p-5">
-      <h2 className="font-draft text-lg font-semibold">Ajukan jadwal</h2>
+      <h2 className="font-draft text-2xl font-semibold">Ajukan jadwal</h2>
       <div className="grid gap-2">
         <Label htmlFor="tanggal">Tanggal</Label>
         <Input id="tanggal" name="tanggal" type="date" required min={today} defaultValue={state.values?.tanggal} />
