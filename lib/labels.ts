@@ -17,6 +17,16 @@ export function formatTanggal(date: Date): string {
   return date.toLocaleDateString("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" });
 }
 
+const RELATIF = new Intl.RelativeTimeFormat("id-ID", { numeric: "auto" });
+
+/** "3 hari yang lalu", "kemarin", "2 jam yang lalu". */
+export function formatRelatif(date: Date, now = new Date()): string {
+  const menit = Math.round((date.getTime() - now.getTime()) / 60_000);
+  if (Math.abs(menit) < 60) return RELATIF.format(menit, "minute");
+  if (Math.abs(menit) < 1440) return RELATIF.format(Math.round(menit / 60), "hour");
+  return RELATIF.format(Math.round(menit / 1440), "day");
+}
+
 export const VERSION_SOURCE_LABEL: Record<VersionSource, string> = {
   UPLOAD: "Impor .docx",
   EDITOR: "Editor",
