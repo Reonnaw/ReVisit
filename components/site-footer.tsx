@@ -33,7 +33,7 @@ export function SiteFooter() {
       </div>
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <p className="border-t py-5 text-xs text-muted-foreground">
-          Karya tim Puding Ngawi Barat, Universitas Negeri Surabaya, untuk IT Competition 2026 subtema Pendidikan dan Literasi.
+          Karya tim puding ngawi barat, Universitas Negeri Surabaya, untuk IT Competition 2026 subtema Pendidikan dan Literasi.
         </p>
       </div>
     </footer>

@@ -249,7 +249,7 @@ bawaan. Matikan `DEMO_MODE` sementara untuk mengganti lagi kata sandi admin.
 
 <div align="center">
 
-Karya tim **Puding Ngawi Barat**, Universitas Negeri Surabaya<br>
+Karya tim **puding ngawi barat**, Universitas Negeri Surabaya<br>
 IT Competition 2026 · *Empowering Innovation Through Technology* · Pendidikan dan Literasi
 
 *Belum titik, baru koma.*
