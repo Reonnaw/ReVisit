@@ -8,7 +8,7 @@ import { makeCloze } from "@/lib/practice/cloze";
 import { nextReview } from "@/lib/practice/leitner";
 import { practiceProgress } from "@/lib/practice/progress";
 import { prisma } from "@/lib/prisma";
-import { blockKinds, plainText } from "@/lib/skripsi/format";
+import { blockKinds, isSubheading, plainText } from "@/lib/skripsi/format";
 import type { SessionUser } from "./access";
 import { UserError } from "./errors";
 
@@ -69,7 +69,8 @@ export async function syncCards(thesisId: string) {
     const normal = normalizeText(pertanyaan);
     let best = { paragraph: paragraphs.find((p) => p.bab === bab)!, score: -1 };
     for (const paragraph of paragraphs) {
-      if (paragraph.bab !== bab) continue;
+      // Subjudul pendek mudah menang skor, padahal bukan jawaban.
+      if (paragraph.bab !== bab || isSubheading(paragraph.teks)) continue;
       const score = similarity(normal, paragraph.teksNormal);
       if (score > best.score) best = { paragraph, score };
     }
