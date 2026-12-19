@@ -1,6 +1,7 @@
 import "server-only";
 import { compare, hash } from "bcryptjs";
 import type { LoginInput } from "@/lib/auth/schema";
+import { isLockedDemoAccount } from "@/lib/demo";
 import { Prisma } from "@/lib/generated/prisma/client";
 import type { Role } from "@/lib/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
@@ -50,6 +51,8 @@ export async function createUser(
   await saveUnique(() => prisma.user.create({ data: { ...data, passwordHash } }));
 }
 
+const DEMO_LOCKED = "Akun contoh dikunci di situs demo, supaya pengunjung berikutnya tetap bisa masuk.";
+
 /** Peran tidak bisa diubah karena skripsi, catatan, dan jadwal akun itu bergantung padanya. */
 export async function updateUser(
   user: SessionUser,
@@ -58,12 +61,18 @@ export async function updateUser(
   if (user.role !== "ADMIN") throw new UserError("Hanya admin prodi yang bisa mengubah akun.");
   const { id, password, ...data } = input;
   const passwordHash = password ? await hash(password, 10) : undefined;
-  if ((await prisma.user.count({ where: { id } })) === 0) throw new UserError("Akun tidak ditemukan.");
+  const target = await prisma.user.findUnique({ where: { id }, select: { email: true } });
+  if (!target) throw new UserError("Akun tidak ditemukan.");
+  if (isLockedDemoAccount(target.email)) throw new UserError(DEMO_LOCKED);
   await saveUnique(() => prisma.user.update({ where: { id }, data: { ...data, passwordHash } }));
 }
 
 export async function changePassword(user: SessionUser, input: { lama: string; baru: string }) {
-  const { passwordHash } = await prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { passwordHash: true } });
+  const { email, passwordHash } = await prisma.user.findUniqueOrThrow({
+    where: { id: user.id },
+    select: { email: true, passwordHash: true },
+  });
+  if (isLockedDemoAccount(email)) throw new UserError(DEMO_LOCKED);
   if (!(await compare(input.lama, passwordHash))) throw new UserError("Kata sandi lama tidak cocok.");
   await prisma.user.update({ where: { id: user.id }, data: { passwordHash: await hash(input.baru, 10) } });
 }

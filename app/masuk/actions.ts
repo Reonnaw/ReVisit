@@ -3,8 +3,20 @@
 import { AuthError } from "next-auth";
 import { signIn } from "@/lib/auth";
 import { loginSchema } from "@/lib/auth/schema";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, isDemoMode } from "@/lib/demo";
 
 export type LoginState = { error?: string; email?: string };
+
+/** Masuk cepat dengan akun contoh; ditolak jika mode demo tidak dinyalakan di server. */
+export async function loginDemo(formData: FormData): Promise<LoginState> {
+  const akun = Object.entries(DEMO_ACCOUNTS).find(([key]) => key === formData.get("akun"))?.[1];
+  if (!isDemoMode() || !akun) return { error: "Akun contoh tidak tersedia." };
+  const kiriman = new FormData();
+  kiriman.set("email", akun.email);
+  kiriman.set("password", DEMO_PASSWORD);
+  const { error } = await login(kiriman);
+  return { error: error && "Akun contoh belum ada di database ini." };
+}
 
 export async function login(formData: FormData): Promise<LoginState> {
   const email = String(formData.get("email") ?? "");

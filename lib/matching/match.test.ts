@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { buildChangeRows } from "./changes";
 import { diffWords } from "./diff";
 import { matchParagraphs, similarity } from "./match";
-import { hashText, normalizeText } from "./normalize";
+import { hashText } from "./hash";
+import { normalizeText } from "./normalize";
 
 const para = (teks: string, bab = 1) => {
   const teksNormal = normalizeText(teks);

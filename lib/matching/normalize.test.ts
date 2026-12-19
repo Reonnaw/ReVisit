@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { hashText, normalizeText } from "./normalize";
+import { hashText } from "./hash";
+import { normalizeText } from "./normalize";
 
 describe("normalizeText", () => {
   it("mengecilkan huruf, merapikan spasi, dan membuang tanda baca", () => {

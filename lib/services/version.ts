@@ -5,8 +5,9 @@ import { DocxError, detectFileKind, parseDocx, type ParsedParagraph } from "@/li
 import { MAX_DOCX_BYTES } from "@/lib/docx/limits";
 import { Prisma } from "@/lib/generated/prisma/client";
 import type { VersionSource } from "@/lib/generated/prisma/enums";
+import { hashText } from "@/lib/matching/hash";
 import { matchParagraphs } from "@/lib/matching/match";
-import { hashText, normalizeText } from "@/lib/matching/normalize";
+import { normalizeText } from "@/lib/matching/normalize";
 import { plainText } from "@/lib/skripsi/format";
 import { prisma } from "@/lib/prisma";
 import { draftFileKey, storage } from "@/lib/storage";
